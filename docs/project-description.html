@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlayConnect: project description</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; font-size: 8.6pt; line-height: 1.36; color: #15211c; margin: 0; }
+  h1 { font-size: 17pt; margin: 0; color: #0f3d2e; }
+  h2 { font-size: 10pt; margin: 7px 0 3px; color: #0f3d2e; border-bottom: 1.5px solid #f28c28; padding-bottom: 1px; }
+  p { margin: 0 0 4px; }
+  ul { margin: 0 0 4px; padding-left: 14px; }
+  li { margin: 0 0 1.5px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0f3d2e; padding-bottom: 5px; margin-bottom: 4px; }
+  .tag { color: #c46a12; font-weight: 700; font-size: 10pt; }
+  .meta { text-align: right; font-size: 8pt; color: #5f6f68; }
+  .links { background: #f4f6f3; border: 1px solid #dfe6e1; border-radius: 6px; padding: 4px 8px; margin: 4px 0; font-size: 8.2pt; }
+  .cols { column-count: 2; column-gap: 14px; }
+  .cols h2:first-child { margin-top: 0; }
+  .nobreak { break-inside: avoid; }
+  .span { column-span: all; break-before: page; }
+  table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 2px 0 4px; }
+  th, td { border: 1px solid #dfe6e1; padding: 2.5px 4px; text-align: left; vertical-align: top; }
+  th { background: #e6efe9; }
+  img.diagram { width: 100%; border: 1px solid #dfe6e1; border-radius: 4px; margin: 2px 0; }
+  .fill { color: #b03a2e; font-style: italic; }
+  b.g { color: #0f3d2e; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <h1>PlayConnect</h1>
+    <div class="tag">Book a field. Never play alone.</div>
+  </div>
+  <div class="meta">CSC 3324 Software Engineering · Final project · Al Akhawayn University<br>
+  Khalil Berjaoui · Mohamed Amine Rachid · Yassine Sadik · Salma</div>
+</div>
+<div class="links"><b>GitHub:</b> <span class="fill">add the repository link</span> &nbsp;·&nbsp; <b>Live app:</b> <span class="fill">add the Render link</span> &nbsp;·&nbsp; Demo accounts: s.benali@aui.ma (student), n.amrani@aui.ma (staff), password <b>playconnect2026</b></div>
+
+<div class="cols">
+<h2>1. Problem statement</h2>
+<p>To play a sport at AUI, students walk to the gymnasium, fill in a form and wait in line. They cannot see which slots are free before they go. In our survey of 40 AUI students (Oct 2026), 52.5% go to the facility just to check availability. A booked court is also not yet a game: students still have to find enough players, and newcomers or shy students often have nobody to ask. Sports Center staff work on paper and have no data on usage or no-shows.</p>
+
+<h2>2. Target users</h2>
+<ul>
+  <li><b>Students</b>, our main users. Personas: Sara, a busy student who plays padel, and Lukas, an exchange student who knows nobody.</li>
+  <li><b>Club captains</b> (Mehdi), who organize regular sessions for their team.</li>
+  <li><b>Sports Center staff</b> (Nadia), who manage the schedule, closures and rules.</li>
+</ul>
+
+<h2>3. Proposed solution</h2>
+<p>A mobile-first web app where students see live availability and book in three screens. They choose who can join (Private, Mixed or Club), and matchmaking fills the open spots with compatible players. Social lobbies help new students meet people, ranked lobbies and leaderboards keep regular players coming back, and staff get one dashboard for the whole schedule.</p>
+
+<h2>4. Main functionalities</h2>
+<ul>
+  <li><b>Booking:</b> AUI-only sign-in and a live slot grid (free, booked, team, closed, past). Bookings are priced with the SRS rules (40 MAD, +20 with lights), limited to 2 per week, and can be cancelled with a refund. <b>Official-team periods always have priority.</b></li>
+  <li><b>Match board:</b> open games ranked for each student, with the reasons shown ("Plays Padel · Same level · Free at 19:00"). Views: <i>For you</i>, <i>Need players</i> (starting within 24 h), <i>Meet people</i> and <i>Ranked</i>.</li>
+  <li><b>Filling a game:</b> students send a join request and the host accepts or declines. The host sees up to 10 suggested players, and <i>Fill my team</i> invites the best matches for every free spot.</li>
+  <li><b>Social lobbies:</b> "Newcomers welcome" games, and an "I'm new at AUI" flag that puts these lobbies first.</li>
+  <li><b>Ranked play and leaderboards:</b> after a ranked game, the host records the teams and the result, and each player's Elo rating changes. Leaderboards per sport show the top ratings, the most active players and the most social ones.</li>
+  <li><b>Notifications:</b> an inbox with live WebSocket updates, a reminder 60 minutes before the game, and an alert to the host 45 minutes before if the game is not full.</li>
+  <li><b>Staff dashboard:</b> close slots (a booking there is cancelled with a full refund and its players are notified), change the booking rules, view usage by facility, sport and hour, and read player reports.</li>
+</ul>
+
+<h2>5. Technology stack</h2>
+<table>
+  <tr><th>Tier</th><th>Technology</th><th>Why</th></tr>
+  <tr><td>Client</td><td>React 19, Vite, TypeScript</td><td>Reusable components, mobile-first, fast build</td></tr>
+  <tr><td>Application</td><td>Node.js, Express, Socket.IO, Zod</td><td>One language end to end; live updates; validated input</td></tr>
+  <tr><td>Data</td><td>PostgreSQL, Prisma ORM</td><td>Reuses our tested CSC 3326 design; versioned migrations; constraints enforced in the database</td></tr>
+  <tr><td>AI</td><td>Claude API (Anthropic SDK)</td><td>Structured outputs give validated filters</td></tr>
+  <tr><td>Quality / ops</td><td>Vitest, Supertest, GitHub Actions, Render</td><td>Tests and the build run on every push; HTTPS hosting</td></tr>
+</table>
+
+<div class="span">
+<h2>6. Software architecture</h2>
+<img class="diagram" src="architecture.png" alt="PlayConnect architecture diagram" style="width: 86%; display: block; margin: 2px auto;">
+</div>
+<p><b class="g">Pattern: a layered architecture deployed as three tiers (client–server), with MVC at the presentation boundary.</b> The browser is the client tier: React, the View. A Node.js service is the application tier. A managed PostgreSQL server is the data tier. Inside the service, each layer only calls the layer below: <b>controllers</b> (HTTP and validation, MVC's Controller), then <b>services and BookingFacade</b> (business rules), then <b>repositories</b> (the only code that uses Prisma). The diagram shows the real folders of the repository.</p>
+<p><b>Why this pattern.</b> Each layer can be built and tested on its own, which suits a team of four. It is also what lets our tests reach the rules without HTTP and the whole stack through HTTP. We rejected <b>microservices</b>: one small domain does not justify network calls, separate deployments and distributed transactions, and they would make "one booking per slot" harder to guarantee. We rejected an <b>unlayered monolith</b>, where SQL ends up in the route handlers. <b>Trade-offs we chose:</b> consistency over speed, with a partial unique index in PostgreSQL so that, out of 50 simultaneous bookings of a slot, exactly one succeeds (NFR-05). Availability over AI quality: a rule-based fallback answers when the API is down. Simplicity over scale: one stateless service, which can run as several instances later.</p>
+<p><b>Design patterns.</b> <i>Factory Method</i>: GameCreator creates the Private, Mixed or Club policy. <i>Facade</i>: BookingFacade.book() and cancel(). <i>Adapter</i>: AuthProvider (email now, AUI Entra ID later) and Assistant (Claude or rules). <i>Observer</i>: an EventBus that notifies the notification and real-time observers. <i>Strategy</i>: WeightedRuleScoring, wrapped by RatingAwareScoring for ranked games.</p>
+
+<h2>7. AI integration</h2>
+<p><b>Natural-language search.</b> "padel tonight after 7, intermediate" is sent to Claude, which returns validated filters (sport, level, date, hours); the app then shows matching open games and free courts. Claude also writes the <b>invitation message</b> the host can paste into a group chat. The <b>matchmaking</b> score is explainable: sport, level, free hours, past teammates, social lobbies and, in ranked games, rating closeness. <b>Responsible AI:</b> the data model has no gender, nationality or ethnicity (NFR-12, checked by a unit test), only game facts are sent to the API (Law 09-08), and the AI suggests while the host decides.</p>
+
+<h2>8. Testing and usability testing</h2>
+<p><b>Automated tests: 89, all passing; GitHub Actions runs them on every push.</b> Unit tests use equivalence partitioning and boundary values: lights at 17/18 h, refund at 23/24/25 h, weekly cap 1/2/3, booking window -1/0/7/8, rating gap 100/101 and 300/301. Integration tests use the real API and database: Sara's whole scenario, 50 concurrent bookings, team priority, staff closures, ranked results.</p>
+<p><b>Usability test</b> (protocol in <i>docs/usability-test.md</i>): 5 to 8 AUI students use their own phones and think aloud through 5 tasks taken from our scenarios, followed by the SUS questionnaire. Target: first booking in under 60 s for 8 out of 10 users (NFR-03).<br>
+<span class="fill">Results to add after running the test: number of participants, completion rate, average time for T2, average SUS score, the top 3 problems found and what we changed.</span></p>
+
+<h2>9. Team members' contributions</h2>
+<table>
+  <tr><th>Member</th><th>Contribution</th></tr>
+  <tr><td>Khalil Berjaoui</td><td class="fill">to fill in</td></tr>
+  <tr><td>Mohamed Amine Rachid</td><td class="fill">to fill in</td></tr>
+  <tr><td>Yassine Sadik</td><td class="fill">to fill in</td></tr>
+  <tr><td>Salma</td><td class="fill">to fill in</td></tr>
+</table>
+</div>
+</body>
+</html>
