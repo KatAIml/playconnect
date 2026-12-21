@@ -12,7 +12,8 @@ CSC 3324 Software Engineering · Final project · Khalil Berjaoui, Mohamed Amine
 | 📄 **Two-page project description** | [`docs/PlayConnect_Project_Description.pdf`](docs/PlayConnect_Project_Description.pdf) |
 | 🏗️ **Architecture diagram** | [`docs/architecture.svg`](docs/architecture.svg) |
 | 🧪 **Usability evaluation** | [`docs/usability-evaluation.md`](docs/usability-evaluation.md) |
-| 🌐 **Live app** | _link added after deployment_ |
+| 💻 **Repository** | https://github.com/KatAIml/playconnect |
+| 🌐 **Live app** | _link added after deployment_ · or deploy your own copy: [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/KatAIml/playconnect) |
 
 ---
 
@@ -21,7 +22,7 @@ CSC 3324 Software Engineering · Final project · Khalil Berjaoui, Mohamed Amine
 You only need **Node.js 20 or later**. No database to install, no Docker, no accounts, no API keys.
 
 ```bash
-git clone <this repository>
+git clone https://github.com/KatAIml/playconnect.git
 cd playconnect
 npm install
 npm run demo
