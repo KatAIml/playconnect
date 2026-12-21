@@ -93,7 +93,7 @@
   <text x="644" y="528">score + reasons, no demographics</text>
   <text x="644" y="554" fill="#5f6f68">All in apps/api/src/patterns/</text>
 
-  <!-- Arrows to external Claude -->
+  <!-- Arrows to future LLM provider -->
   <path d="M900 204 L900 114" stroke="#c46a12" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrO)"/>
   <text x="906" y="150" fill="#c46a12">not used</text>
   <text x="906" y="164" fill="#c46a12">in the demo</text>
