@@ -3,6 +3,7 @@ import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom"
 import { api, session } from "./lib/api";
 import { useRealtime } from "./lib/realtime";
 import { ToastProvider } from "./components/Toast";
+import { initials } from "./lib/format";
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
 import BookPage from "./pages/BookPage";
@@ -44,7 +45,7 @@ function StudentLayout({ children }: { children: ReactNode }) {
     <div className="shell">
       <header className="topbar">
         <div className="brand"><span className="dot" aria-hidden /> <div>PlayConnect<small>Al Akhawayn University</small></div></div>
-        <span className="muted" style={{ color: "#cfe0d7" }}>{user.name.split(" ")[0]}</span>
+        <NavLink to="/profile" className="avatar lg" aria-label="Profile">{initials(user.name)}</NavLink>
       </header>
       {children}
       <div className="tabbar">

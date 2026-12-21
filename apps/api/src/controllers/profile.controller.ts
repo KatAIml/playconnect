@@ -24,6 +24,8 @@ profileController.put("/me", handle(async (req, res) => {
   res.json(await profileService.me(me(req).id));
 }));
 
+profileController.get("/me/stats", handle(async (req, res) => res.json(await profileService.stats(me(req).id))));
+
 profileController.get("/me/bookings", handle(async (req, res) => res.json(await profileService.bookings(me(req).id))));
 
 profileController.get("/players/:id", handle(async (req, res) => res.json(await profileService.publicProfile(Number(req.params.id)))));

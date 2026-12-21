@@ -19,6 +19,31 @@ interface Block { id: number; date: string; startHour: number; reason: string; f
 interface Rules { weeklyCap: number; maxDaysAhead: number; fullRefundHours: number }
 interface Report { id: number; reason: string; createdAt: string; reporter: { name: string }; reported: { name: string; email: string } }
 
+function Gauge({ value, label }: { value: number; label: string }) {
+  const r = 34, c = 2 * Math.PI * r;
+  return (
+    <svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label={`${label} ${value}%`}>
+      <circle cx="46" cy="46" r={r} fill="none" stroke="#edf1ef" strokeWidth="9" />
+      <circle cx="46" cy="46" r={r} fill="none" stroke="#f59e2c" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} transform="rotate(-90 46 46)" />
+      <text x="46" y="50" textAnchor="middle" fontSize="19" fontWeight="800" fill="#0f1a16">{value}%</text>
+    </svg>
+  );
+}
+
+function Columns({ rows }: { rows: { name: string; count: number }[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  return (
+    <div className="vbars">
+      {rows.map((r) => (
+        <div key={r.name} title={`${r.name}: ${r.count}`}>
+          <i style={{ height: `${Math.max(4, (r.count / max) * 86)}px` }} />
+          <span>{r.name.slice(0, 2)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Bars({ rows }: { rows: { name: string; count: number }[] }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
@@ -80,18 +105,25 @@ export default function StaffPage() {
 
   return (
     <div className="shell wide" style={{ paddingBottom: 24 }}>
-      <header className="topbar">
+      <header className="topbar dark">
         <div className="brand"><span className="dot" aria-hidden /> <div>PlayConnect · Sports Center<small>Staff dashboard</small></div></div>
-        <button className="btn ghost small" style={{ color: "#fff", borderColor: "#2f6b55" }} onClick={() => { session.clear(); resetSocket(); nav("/login"); }}>Sign out</button>
+        <button className="btn ghost small" style={{ color: "#fff", background: "transparent", borderColor: "#2f6b55" }} onClick={() => { session.clear(); resetSocket(); nav("/login"); }}>Sign out</button>
       </header>
       <main className="page">
         {o && (
           <>
             <p className="muted">Last 30 days and next 7 days ({o.period.from} to {o.period.to})</p>
+            <div className="cols" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1.4fr)" }}>
+              <div className="card gauge-card">
+                <Gauge value={o.totals.avgFill} label="average fill" />
+                <div><span className="eyebrow">Average fill</span><h2>{o.totals.avgFill}% of spots taken</h2><p className="muted">Across every game in the period. Matchmaking aims to push this up.</p></div>
+              </div>
+              <div className="card stack"><div className="row between"><span className="eyebrow">Bookings by start time</span><span className="muted">{o.totals.bookings} total</span></div><Columns rows={o.byHour} /></div>
+            </div>
             <div className="staff-grid">
               <div className="card kpi"><b>{o.totals.bookings}</b><span className="muted">bookings</span></div>
               <div className="card kpi"><b>{o.totals.upcoming}</b><span className="muted">upcoming</span></div>
-              <div className="card kpi"><b>{o.totals.avgFill}%</b><span className="muted">average fill</span></div>
+
               <div className="card kpi"><b>{o.totals.mixedShare}%</b><span className="muted">open (Mixed) games</span></div>
               <div className="card kpi"><b>{o.totals.cancelled}</b><span className="muted">cancelled</span></div>
               <div className="card kpi"><b>{o.totals.revenue.toLocaleString()}</b><span className="muted">MAD in fees</span></div>
@@ -165,7 +197,6 @@ export default function StaffPage() {
           <div className="staff-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
             <section className="card stack"><h2>By facility</h2><Bars rows={o.byFacility} /></section>
             <section className="card stack"><h2>By sport</h2><Bars rows={o.bySport} /></section>
-            <section className="card stack"><h2>By start time</h2><Bars rows={o.byHour} /></section>
           </div>
         )}
         <section className="card stack">

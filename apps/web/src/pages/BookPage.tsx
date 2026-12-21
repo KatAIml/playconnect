@@ -106,8 +106,9 @@ export default function BookPage() {
             ))}
           </div>
           {sport && meta.data.facilities.filter((f) => f.sports.some((s) => s.id === sport.id)).map((f) => (
-            <button key={f.id} className="card row between" style={{ textAlign: "left", cursor: "pointer" }} onClick={() => { setFacility(f); setStep(2); }}>
-              <div>
+            <button key={f.id} className="card picker" onClick={() => { setFacility(f); setStep(2); }}>
+              <span className="ico" aria-hidden>{f.kind === "field" ? "⚽" : sport.name === "Tennis" ? "🎾" : sport.name === "Basketball" ? "🏀" : sport.name === "Futsal" ? "⚽" : "🏓"}</span>
+              <div style={{ flex: 1 }}>
                 <h3>{f.name}</h3>
                 <p className="muted">Open {hourLabel(f.openHour)}–{hourLabel(f.closeHour)} · {f.pricePerHour} MAD/h{f.lightsFee ? ` (+${f.lightsFee} with lights)` : ""}</p>
               </div>
@@ -153,8 +154,8 @@ export default function BookPage() {
             })}
           </div>
           <p className="muted">Grey hours are reserved for official teams, closed by the Sports Center, or past. Orange ones are open games you can join.</p>
-          <button className="btn orange block" disabled={hour === null} onClick={() => setStep(3)}>
-            {hour === null ? "Pick a free hour" : `Continue with ${dayLabel(date, meta.data.today)} ${hourLabel(hour)}`}
+          <button className="cta" disabled={hour === null} onClick={() => setStep(3)}>
+            {hour === null ? "Pick a free hour" : `Continue · ${dayLabel(date, meta.data.today)} ${hourLabel(hour)}`}<span className="arrow">→</span>
           </button>
         </section>
       )}
@@ -211,7 +212,7 @@ export default function BookPage() {
             <input maxLength={200} placeholder="e.g. friendly game, rackets available" value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
           {error && <div className="notice error" role="alert">{error}</div>}
-          <button className="btn orange block" disabled={busy} onClick={confirm}>{busy ? "Booking…" : "Confirm booking"}</button>
+          <button className="cta orange" disabled={busy} onClick={confirm}>{busy ? "Booking…" : "Confirm booking"}<span className="arrow">✓</span></button>
         </section>
       )}
     </main>

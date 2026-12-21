@@ -59,6 +59,13 @@ export const userRepo = {
     return new Set(rows.map((r) => r.userId));
   },
 
+  /** Games the user played (confirmed, already dated in the past) with the other players. */
+  playedGames: (userId: number, from: Date, to: Date) =>
+    prisma.gameMember.findMany({
+      where: { userId, game: { booking: { status: "CONFIRMED", date: { gte: from, lt: to } } } },
+      select: { game: { select: { members: { select: { user: { select: { id: true, name: true } } } } } } },
+    }),
+
   publicProfile: (id: number) =>
     prisma.user.findUnique({
       where: { id },

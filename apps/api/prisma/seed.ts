@@ -205,6 +205,7 @@ async function main() {
     ["Annex Soccer Field", "Football", 5, 19, "Mehdi Alaoui", [], "ADVANCED", "Weekend match, 7 a side", false, false],
     ["Padel Court", "Padel", 3, 20, "Yasmine Tazi", ["Omar Idrissi"], null, null, true, false],
     ["Tennis Court 1", "Tennis", 4, 18, "Omar Idrissi", [], "INTERMEDIATE", null, false, true],
+    ["Padel Court", "Padel", 1, 20, "Sara Benali", ["Lina Chraibi"], "INTERMEDIATE", "Doubles after class, all levels welcome", false, true],
   ];
   for (const [facility, sport, d, hour, host, named, level, note, ranked, social] of upcoming) {
     const cap = sports[sport].playersPerGame;
