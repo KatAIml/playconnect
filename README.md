@@ -187,11 +187,11 @@ npm test                                  # set TEST_DATABASE_URL for a separate
 
 ### Vercel + Neon (free; used for the live link)
 
-1. Sign in at [vercel.com](https://vercel.com) with GitHub, then **Add New → Project** and import this repository. Keep every setting as it is: [`vercel.json`](vercel.json) already holds them. The first build stops with "No database configured", which is expected.
+1. Sign in at [vercel.com](https://vercel.com) with GitHub, then **Add New → Project** and import this repository. Keep every setting as it is: [`vercel.json`](vercel.json) defines two services, `web` (the Vite client, public on `/`) and `api` (the Express app, public on `/api`). The first build stops with "No database configured", which is expected.
 2. In the project, open **Storage → Create Database → Neon** (free), and connect it to the project for all environments. This adds `DATABASE_URL`.
-3. Open **Deployments → ⋯ → Redeploy**. The build applies the migrations, loads the demo data the first time, builds the client and deploys the API as a serverless function ([`api/index.js`](api/index.js)).
+3. Open **Deployments → ⋯ → Redeploy**. The build applies the migrations, loads the demo data the first time, builds the client and deploys the API as a function ([`serverless.ts`](apps/api/src/serverless.ts)).
 
-How it runs on Vercel: the React client is served from Vercel's CDN, and every `/api/*` request goes to one serverless function that runs the same Express app. Serverless functions can't keep WebSockets open, so `/api/health` reports `realtime: false`. The client then refreshes the open screen every 15 seconds instead, and the reminder check runs at most once a minute, when requests arrive ([`serverless.ts`](apps/api/src/serverless.ts)). The architecture stays the same three tiers: browser, application, database.
+How it runs on Vercel: the `web` service serves the React client, and every `/api/*` request goes to the `api` service, which runs the same Express app. The client calls relative `/api` URLs, so the two services never call each other directly and need no bindings. Serverless functions can't keep WebSockets open, so `/api/health` reports `realtime: false`. The client then refreshes the open screen every 15 seconds instead, and the reminder check runs at most once a minute, when requests arrive ([`serverless.ts`](apps/api/src/serverless.ts)). The architecture stays the same three tiers: browser, application, database.
 
 ### Render (alternative, with live WebSockets)
 

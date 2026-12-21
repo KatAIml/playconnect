@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
-    "demo": "tsx scripts/demo.ts"
+    "demo": "tsx scripts/demo.ts",
+    "vercel-build": "tsx scripts/vercel-build.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
