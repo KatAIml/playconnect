@@ -1,0 +1,259 @@
+// PlayConnect data model.
+// Adapted from the sports_booking database our team built and tested in CSC 3326
+// (app_user, sport, interest, facility, supports, time_slot, booking, play_group,
+// group_member, match_request), trimmed to what the web app uses and extended
+// with the tables the SE requirements added (availability, notification,
+// booking_rule, timetable_entry, slot_block, report).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  STAFF
+}
+
+enum Level {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum GameType {
+  PRIVATE // friends only, invite-only
+  MIXED // public: open spots appear on the match board
+  CLUB // club session, members invited by the captain
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum RequestStatus {
+  PENDING // a student asked to join, the host decides
+  INVITED // the host invited a student, the student decides
+  ACCEPTED
+  DECLINED
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  name          String
+  passwordHash  String         @map("password_hash")
+  role          Role           @default(STUDENT)
+  bio           String?
+  createdAt     DateTime       @default(now()) @map("created_at")
+  interests     Interest[]
+  availability  Availability[]
+  bookings      Booking[]
+  memberships   GameMember[]
+  requests      JoinRequest[]
+  notifications Notification[]
+  reportsMade   Report[]       @relation("reporter")
+  reportsGot    Report[]       @relation("reported")
+
+  @@map("app_user")
+}
+
+model Sport {
+  id             Int             @id @default(autoincrement())
+  name           String          @unique
+  playersPerGame Int             @map("players_per_game")
+  interests      Interest[]
+  facilities     FacilitySport[]
+  bookings       Booking[]
+
+  @@map("sport")
+}
+
+// FR-02: a level per sport (the "interest" table of the DB course)
+model Interest {
+  userId  Int   @map("user_id")
+  sportId Int   @map("sport_id")
+  level   Level
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport   Sport @relation(fields: [sportId], references: [id])
+
+  @@id([userId, sportId])
+  @@map("interest")
+}
+
+// FR-03: weekly availability, weekday 0 = Sunday
+model Availability {
+  id        Int  @id @default(autoincrement())
+  userId    Int  @map("user_id")
+  weekday   Int
+  startHour Int  @map("start_hour")
+  endHour   Int  @map("end_hour")
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("availability")
+}
+
+model Facility {
+  id           Int              @id @default(autoincrement())
+  name         String           @unique
+  kind         String // court, field
+  openHour     Int              @map("open_hour")
+  closeHour    Int              @map("close_hour")
+  pricePerHour Int              @map("price_per_hour") // MAD
+  lightsFee    Int              @default(0) @map("lights_fee") // MAD, after dark
+  lightsFrom   Int              @default(18) @map("lights_from")
+  sports       FacilitySport[]
+  bookings     Booking[]
+  timetable    TimetableEntry[]
+  blocks       SlotBlock[]
+
+  @@map("facility")
+}
+
+// "supports" in the DB course: which sports a facility offers
+model FacilitySport {
+  facilityId Int      @map("facility_id")
+  sportId    Int      @map("sport_id")
+  facility   Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  sport      Sport    @relation(fields: [sportId], references: [id])
+
+  @@id([facilityId, sportId])
+  @@map("facility_sport")
+}
+
+// Protected official-team periods from the Athletics timetable (SRS)
+model TimetableEntry {
+  id         Int      @id @default(autoincrement())
+  facilityId Int      @map("facility_id")
+  weekday    Int
+  startHour  Int      @map("start_hour")
+  endHour    Int      @map("end_hour")
+  label      String
+  facility   Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@map("timetable_entry")
+}
+
+// FR-31: staff close a slot (maintenance, event)
+model SlotBlock {
+  id         Int      @id @default(autoincrement())
+  facilityId Int      @map("facility_id")
+  date       DateTime @db.Date
+  startHour  Int      @map("start_hour")
+  reason     String
+  createdAt  DateTime @default(now()) @map("created_at")
+  facility   Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@unique([facilityId, date, startHour])
+  @@map("slot_block")
+}
+
+// A booking is a reserved slot (facility + date + hour).
+// NFR-05 (no double booking) is enforced by the partial unique index
+// booking_one_confirmed_per_slot, added in the first migration.
+model Booking {
+  id          Int           @id @default(autoincrement())
+  facilityId  Int           @map("facility_id")
+  sportId     Int           @map("sport_id")
+  hostId      Int           @map("host_id")
+  date        DateTime      @db.Date
+  startHour   Int           @map("start_hour")
+  status      BookingStatus @default(CONFIRMED)
+  price       Int
+  refund      Int?
+  createdAt   DateTime      @default(now()) @map("created_at")
+  cancelledAt DateTime?     @map("cancelled_at")
+  facility    Facility      @relation(fields: [facilityId], references: [id])
+  sport       Sport         @relation(fields: [sportId], references: [id])
+  host        User          @relation(fields: [hostId], references: [id])
+  game        Game?
+
+  @@index([facilityId, date])
+  @@index([hostId, date])
+  @@map("booking")
+}
+
+// A game is a booking with players ("play_group" in the DB course)
+model Game {
+  id                 Int           @id @default(autoincrement())
+  bookingId          Int           @unique @map("booking_id")
+  type               GameType
+  capacity           Int
+  level              Level?
+  note               String?
+  reminderSentAt     DateTime?     @map("reminder_sent_at")
+  notFullAlertSentAt DateTime?     @map("not_full_alert_sent_at")
+  booking            Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  members            GameMember[]
+  requests           JoinRequest[]
+
+  @@map("game")
+}
+
+model GameMember {
+  gameId   Int      @map("game_id")
+  userId   Int      @map("user_id")
+  joinedAt DateTime @default(now()) @map("joined_at")
+  game     Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, userId])
+  @@map("game_member")
+}
+
+// "match_request" in the DB course: request then accept (FR-18, FR-19)
+model JoinRequest {
+  id        Int           @id @default(autoincrement())
+  gameId    Int           @map("game_id")
+  userId    Int           @map("user_id")
+  message   String?       @db.VarChar(200)
+  status    RequestStatus @default(PENDING)
+  createdAt DateTime      @default(now()) @map("created_at")
+  game      Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, userId])
+  @@map("join_request")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  type      String
+  text      String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@map("notification")
+}
+
+// FR-34: one row of settings that staff can change
+model BookingRule {
+  id                Int @id @default(1)
+  weeklyCap         Int @default(2) @map("weekly_cap")
+  maxDaysAhead      Int @default(7) @map("max_days_ahead")
+  fullRefundHours   Int @default(24) @map("full_refund_hours")
+
+  @@map("booking_rule")
+}
+
+// FR-27: report a player
+model Report {
+  id         Int      @id @default(autoincrement())
+  reporterId Int      @map("reporter_id")
+  reportedId Int      @map("reported_id")
+  reason     String   @db.VarChar(300)
+  createdAt  DateTime @default(now()) @map("created_at")
+  reporter   User     @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reported   User     @relation("reported", fields: [reportedId], references: [id], onDelete: Cascade)
+
+  @@map("report")
+}
