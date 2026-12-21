@@ -35,7 +35,7 @@
     <div class="tag">Book a field. Never play alone.</div>
   </div>
   <div class="meta">CSC 3324 Software Engineering · Final project · Al Akhawayn University<br>
-  Khalil Berjaoui · Mohamed Amine Rachid · Yassine Sadik · Salma</div>
+  Khalil Berjaoui · Mohamed Amine Rachid · Yassine Sadik</div>
 </div>
 <div class="links"><b>GitHub:</b> github.com/KatAIml/playconnect &nbsp;·&nbsp; <b>Live app:</b> playconnect-tawny.vercel.app &nbsp;·&nbsp; <b>Run locally:</b> <code>npm install &amp;&amp; npm run demo</code> (Node 20+, nothing else needed) &nbsp;·&nbsp; Demo accounts: s.benali@aui.ma (student), n.amrani@aui.ma (staff), password <b>playconnect2026</b> &nbsp;·&nbsp; 4-min demo video in <i>docs/media/</i></div>
 
@@ -79,7 +79,7 @@
 <img class="diagram" src="architecture.png" alt="PlayConnect architecture diagram" style="width: 86%; display: block; margin: 2px auto;">
 </div>
 <p><b class="g">Pattern: a layered architecture deployed as three tiers (client–server), with MVC at the presentation boundary.</b> The browser is the client tier: React, the View. A Node.js service is the application tier. A managed PostgreSQL server is the data tier. Inside the service, each layer only calls the layer below: <b>controllers</b> (HTTP and validation, MVC's Controller), then <b>services and BookingFacade</b> (business rules), then <b>repositories</b> (the only code that uses Prisma). The diagram shows the real folders of the repository.</p>
-<p><b>Why this pattern.</b> Each layer can be built and tested on its own, which suits a team of four. It is also what lets our tests reach the rules without HTTP and the whole stack through HTTP. We rejected <b>microservices</b>: one small domain does not justify network calls, separate deployments and distributed transactions, and they would make "one booking per slot" harder to guarantee. We rejected an <b>unlayered monolith</b>, where SQL ends up in the route handlers. <b>Trade-offs we chose:</b> consistency over speed, with a partial unique index in PostgreSQL so that, out of 50 simultaneous bookings of a slot, exactly one succeeds (NFR-05). Privacy over AI power: the assistant runs on our server, so no student data goes to an outside service. Simplicity over scale: one stateless service, which can run as several instances later.</p>
+<p><b>Why this pattern.</b> Each layer can be built and tested on its own, which suits a team of three. It is also what lets our tests reach the rules without HTTP and the whole stack through HTTP. We rejected <b>microservices</b>: one small domain does not justify network calls, separate deployments and distributed transactions, and they would make "one booking per slot" harder to guarantee. We rejected an <b>unlayered monolith</b>, where SQL ends up in the route handlers. <b>Trade-offs we chose:</b> consistency over speed, with a partial unique index in PostgreSQL so that, out of 50 simultaneous bookings of a slot, exactly one succeeds (NFR-05). Privacy over AI power: the assistant runs on our server, so no student data goes to an outside service. Simplicity over scale: one stateless service, which can run as several instances later.</p>
 <p><b>Design patterns.</b> <i>Factory Method</i>: GameCreator creates the Private, Mixed or Club policy. <i>Facade</i>: BookingFacade.book() and cancel(). <i>Adapter</i>: AuthProvider (email now, AUI Entra ID later) and Assistant (local search now, a language model later). <i>Observer</i>: an EventBus that notifies the notification and real-time observers. <i>Strategy</i>: WeightedRuleScoring, wrapped by RatingAwareScoring for ranked games.</p>
 
 <h2>7. AI integration (simulated)</h2>
@@ -90,7 +90,7 @@
 <p><b>Usability evaluation</b> (<i>docs/usability-evaluation.md</i>), with three methods. (1) A <b>heuristic evaluation</b> with Nielsen's 10 heuristics: 7 fully met, and the 3 minor issues were fixed or planned. For example, "Mixed" now has an explanation, and a duplicate badge was removed. (2) A <b>scripted walkthrough with the Keystroke-Level Model</b>: 6 of 6 scenario tasks finish. Booking takes <b>7 taps, about 19 s</b> (NFR-03 target: under 60 s), and joining a game takes 2 taps. (3) A <b>WCAG 2.5.8 touch-target audit</b>: 26 controls under 24 px were found and fixed, leaving 0. The audit script is in the repository and anyone can run it again.</p>
 
 <h2>9. Team members' contributions</h2>
-<p>PlayConnect was built <b>together by the whole team</b>: Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik and Salma. All four of us worked on every phase: requirements, personas and scenarios; architecture and design patterns; the database and the API; the web app; testing and the usability evaluation; and the documentation and demo video.</p>
+<p>PlayConnect was built <b>together by the whole team</b>: Khalil Berjaoui, Mohamed Amine Rachid and Yassine Sadik. All three of us worked on every phase: requirements, personas and scenarios; architecture and design patterns; the database and the API; the web app; testing and the usability evaluation; and the documentation and demo video.</p>
 </div>
 </body>
 </html>

@@ -4,7 +4,7 @@
 
 **Book a field. Never play alone.** PlayConnect is a web app for Al Akhawayn University. Students see which courts are free right now and book one in three taps. Matchmaking then fills the game with compatible players, through social lobbies for newcomers and ranked lobbies for regular players. Sports Center staff manage closures, rules and usage from one dashboard.
 
-CSC 3324 Software Engineering · Final project · Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik, Salma
+CSC 3324 Software Engineering · Final project · Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik
 
 | | |
 |---|---|
@@ -104,7 +104,7 @@ Then open **http://localhost:4000**.
 
 | Option | Verdict |
 |---|---|
-| **Layered + 3-tier** (chosen) | It suits a team of four and one domain. Each layer can be tested on its own, and the database or the UI can change without touching the business rules. The cost is a little extra code going down through the layers. |
+| **Layered + 3-tier** (chosen) | It suits a team of three and one domain. Each layer can be tested on its own, and the database or the UI can change without touching the business rules. The cost is a little extra code going down through the layers. |
 | Microservices | Too much for this scope. It brings network calls, separate deployments and distributed transactions, and those would make "exactly one booking per slot" harder to guarantee. |
 | Monolith without layers | Faster on day one, but SQL ends up in route handlers and the rules can't be tested without a database. |
 
@@ -218,7 +218,7 @@ docs/                      diagram, PDF, usability evaluation, video and its sou
 
 ## Team
 
-PlayConnect was built **together by the whole team**: Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik and Salma. All four of us worked on every phase: requirements and personas, design and architecture, implementation, testing, the usability evaluation and the documentation.
+PlayConnect was built **together by the whole team**: Khalil Berjaoui, Mohamed Amine Rachid and Yassine Sadik. All three of us worked on every phase: requirements and personas, design and architecture, implementation, testing, the usability evaluation and the documentation.
 
 ## Future work
 

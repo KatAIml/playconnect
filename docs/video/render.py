@@ -495,7 +495,7 @@ def sc_outro(f, t, d):
     tg = text_img("Book a field. Never play alone.", 50, ORANGE, FONT_SB)
     paste(f, tg, W / 2 - tg.shape[1] / 2, H / 2 + 100, b)
     c = ease(seg(t, 2.2, 3.2))
-    tm = text_img("Khalil Berjaoui  ·  Mohamed Amine Rachid  ·  Yassine Sadik  ·  Salma", 32, MINT, FONT_R)
+    tm = text_img("Khalil Berjaoui  ·  Mohamed Amine Rachid  ·  Yassine Sadik", 32, MINT, FONT_R)
     paste(f, tm, W / 2 - tm.shape[1] / 2, H / 2 + 200, c)
     tm2 = text_img("CSC 3324 Software Engineering  ·  Al Akhawayn University  ·  2026", 28, MINT, FONT_R)
     paste(f, tm2, W / 2 - tm2.shape[1] / 2, H / 2 + 250, c)
