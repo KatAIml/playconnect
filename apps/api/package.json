@@ -10,13 +10,13 @@
     "test": "vitest run",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma migrate reset --force"
+    "db:reset": "prisma migrate reset --force",
+    "demo": "tsx scripts/demo.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.23.0",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
@@ -33,6 +33,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
+    "embedded-postgres": "18.7.0-beta.19",
     "prisma": "^6.19.3",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2",

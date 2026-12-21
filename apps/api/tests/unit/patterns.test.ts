@@ -2,8 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ClubGameCreator, MixedGameCreator, PrivateGameCreator, creatorFor } from "../../src/patterns/factory/game-creators.js";
 import { WeightedRuleScoring, type GameFeatures, type PlayerFeatures } from "../../src/patterns/strategy/scoring.js";
 import { EventBus, type DomainEvent } from "../../src/patterns/observer/event-bus.js";
-import { FallbackAssistant, type Assistant } from "../../src/patterns/adapter/ai/assistant.js";
-import { RuleBasedAssistant } from "../../src/patterns/adapter/ai/rules.adapter.js";
+import { LocalAssistant } from "../../src/patterns/adapter/ai/local.adapter.js";
 
 describe("Factory Method: game creators", () => {
   it("each creator makes the right kind of game", () => {
@@ -93,9 +92,9 @@ describe("Observer: event bus", () => {
   });
 });
 
-describe("Adapter: AI assistant", () => {
+describe("Smart search: simulated assistant (local, no external API)", () => {
   const ctx = { today: "2026-12-21", weekday: "Monday" };
-  const rules = new RuleBasedAssistant();
+  const rules = new LocalAssistant();
 
   it.each([
     ["padel tonight after 7, intermediate", { sport: "Padel", level: "INTERMEDIATE", date: "2026-12-21", afterHour: 19 }],
@@ -106,26 +105,17 @@ describe("Adapter: AI assistant", () => {
     expect(await rules.parseSearch(q, ctx)).toMatchObject(expected);
   });
 
-  it("falls back to the rules when the AI provider fails", async () => {
-    const broken: Assistant = {
-      name: "claude",
-      parseSearch: () => Promise.reject(new Error("network down")),
-      inviteMessage: () => Promise.reject(new Error("network down")),
-    };
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    const a = new FallbackAssistant(broken, rules);
-    const r = await a.parseSearch("padel tomorrow", ctx);
-    expect(r.source).toBe("rules");
-    expect(r.value.sport).toBe("Padel");
+  it.each([
+    ["tennis ghedda", { sport: "Tennis", date: "2026-12-22" }],
+    ["padel demain avant 9h", { sport: "Padel", date: "2026-12-22", beforeHour: 9 }],
+    ["something to play", { sport: null, level: null, date: null }],
+  ])("handles French, Darija and vague requests: %j", async (q, expected) => {
+    expect(await rules.parseSearch(q, ctx)).toMatchObject(expected);
   });
 
-  it("uses the AI provider when it works", async () => {
-    const fake: Assistant = {
-      name: "claude",
-      parseSearch: async () => ({ sport: "Tennis", level: null, date: null, afterHour: null, beforeHour: null }),
-      inviteMessage: async () => "Join us!",
-    };
-    const r = await new FallbackAssistant(fake, rules).inviteMessage({ hostName: "Sara Benali", sport: "Padel", facility: "Padel Court", date: "2026-12-21", hour: 19, filled: 2, capacity: 4, level: null });
-    expect(r).toEqual({ value: "Join us!", source: "claude" });
+  it("writes an invitation from the game facts only", async () => {
+    const msg = await rules.inviteMessage({ hostName: "Sara Benali", sport: "Padel", facility: "Padel Court", date: "2026-12-22", hour: 20, filled: 2, capacity: 4, level: "INTERMEDIATE" });
+    expect(msg).toContain("Sara");
+    expect(msg).toContain("need 2 more players");
   });
 });

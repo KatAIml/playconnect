@@ -177,12 +177,12 @@ describe("staff (FR-31, FR-34)", () => {
   });
 });
 
-describe("AI assistant endpoint", () => {
-  it("turns a sentence into filters and results (rule-based fallback without an API key)", async () => {
+describe("smart search endpoint (simulated assistant)", () => {
+  it("turns a sentence into filters and results", async () => {
     await book(w.sara.token, 19, { level: "INTERMEDIATE" });
     const res = await request(app).post("/api/assistant/search").set("authorization", w.omar.token).send({ query: "padel tomorrow after 6pm, intermediate" });
     expect(res.status).toBe(200);
-    expect(res.body.source).toBe("rules");
+    expect(res.body.source).toBe("local");
     expect(res.body.filters).toMatchObject({ sport: "Padel", level: "INTERMEDIATE", date: w.tomorrow, afterHour: 18 });
     expect(res.body.games).toHaveLength(1);
     expect(res.body.freeSlots.every((s: { hour: number }) => s.hour >= 18)).toBe(true);

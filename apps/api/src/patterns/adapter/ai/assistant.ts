@@ -1,10 +1,10 @@
 /**
- * DESIGN PATTERN: Adapter (structural) - AI integration
+ * The smart-search assistant behind one interface (the Adapter "target").
  *
- * Target interface used by our services. The Claude adapter converts it to the
- * Anthropic Messages API (structured outputs). The rule-based adapter needs no
- * network. FallbackAssistant tries Claude first and falls back to the rules,
- * so the app keeps working without an API key or when the API is down.
+ * The demo runs a local, simulated assistant (LocalAssistant, in local.adapter.ts):
+ * keyword and pattern rules in English, French and Darija, no external service,
+ * no API key, no student data leaving the server. A hosted language model could be
+ * plugged in later as another adapter of this same interface (see README, Future work).
  */
 export const SPORTS = ["Padel", "Tennis", "Futsal", "Basketball", "Football"] as const;
 export const LEVELS = ["BEGINNER", "INTERMEDIATE", "ADVANCED"] as const;
@@ -33,36 +33,9 @@ export interface InviteContext {
   level: string | null;
 }
 
-export interface AssistantResult<T> {
-  value: T;
-  source: "claude" | "rules";
-}
-
 export interface Assistant {
-  readonly name: "claude" | "rules";
+  readonly name: string;
   parseSearch(query: string, ctx: SearchContext): Promise<SearchFilters>;
   inviteMessage(ctx: InviteContext): Promise<string>;
 }
 
-export class FallbackAssistant {
-  constructor(private primary: Assistant | null, private fallback: Assistant) {}
-
-  async parseSearch(query: string, ctx: SearchContext): Promise<AssistantResult<SearchFilters>> {
-    return this.run((a) => a.parseSearch(query, ctx));
-  }
-
-  async inviteMessage(ctx: InviteContext): Promise<AssistantResult<string>> {
-    return this.run((a) => a.inviteMessage(ctx));
-  }
-
-  private async run<T>(call: (a: Assistant) => Promise<T>): Promise<AssistantResult<T>> {
-    if (this.primary) {
-      try {
-        return { value: await call(this.primary), source: this.primary.name };
-      } catch (err) {
-        console.warn("AI assistant failed, using the rule-based fallback:", (err as Error).message);
-      }
-    }
-    return { value: await call(this.fallback), source: this.fallback.name };
-  }
-}

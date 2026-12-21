@@ -1,7 +1,5 @@
-import { env } from "../config/env.js";
-import { FallbackAssistant } from "../patterns/adapter/ai/assistant.js";
-import { ClaudeAssistantAdapter } from "../patterns/adapter/ai/claude.adapter.js";
-import { RuleBasedAssistant } from "../patterns/adapter/ai/rules.adapter.js";
+import type { Assistant } from "../patterns/adapter/ai/assistant.js";
+import { LocalAssistant } from "../patterns/adapter/ai/local.adapter.js";
 import { facilityRepo } from "../repositories/facility.repository.js";
 import { availabilityService } from "./availability.service.js";
 import { gameService } from "./game.service.js";
@@ -11,17 +9,16 @@ import type { AuthUser } from "./auth.service.js";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-const assistant = new FallbackAssistant(
-  env.anthropicApiKey ? new ClaudeAssistantAdapter(env.anthropicApiKey, env.anthropicModel) : null,
-  new RuleBasedAssistant(),
-);
+/** The assistant in use: the local, simulated one (no external AI service). */
+const assistant: Assistant = new LocalAssistant();
 
 export const assistantService = {
   /** "padel tonight after 7, intermediate" -> filters -> open games and free courts. */
   async search(user: AuthUser, query: string) {
     if (!query.trim()) throw badRequest("Type what you want to play");
     const t = today();
-    const { value: filters, source } = await assistant.parseSearch(query, { today: t, weekday: WEEKDAYS[weekday(t)] });
+    const filters = await assistant.parseSearch(query, { today: t, weekday: WEEKDAYS[weekday(t)] });
+    const source = assistant.name;
 
     const games = (await gameService.board(user, filters)).slice(0, 6);
 
@@ -47,10 +44,10 @@ export const assistantService = {
   async inviteMessage(user: AuthUser, gameId: number) {
     const g = await gameService.detail(user, gameId);
     if (!g.isHost) throw forbidden("Only the host can write invitations");
-    const { value, source } = await assistant.inviteMessage({
+    const value = await assistant.inviteMessage({
       hostName: user.name, sport: g.sport.name, facility: g.facility.name, date: g.date, hour: g.startHour,
       filled: g.filled, capacity: g.capacity, level: g.level,
     });
-    return { message: value, source };
+    return { message: value, source: assistant.name };
   },
 };

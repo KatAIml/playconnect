@@ -17,5 +17,5 @@ eventBus.subscribe(new RealtimeObserver(io));
 startReminderJob();
 
 http.listen(env.port, () => {
-  console.log(`PlayConnect API on http://localhost:${env.port} (AI assistant: ${env.anthropicApiKey ? "Claude" : "rule-based"})`);
+  console.log(`PlayConnect running on http://localhost:${env.port}`);
 });

@@ -9,7 +9,6 @@ export default defineConfig({
     env: {
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgresql://playconnect@localhost:5433/playconnect_test",
       JWT_SECRET: "test-secret",
-      ANTHROPIC_API_KEY: "",
     },
   },
 });

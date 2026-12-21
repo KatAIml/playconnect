@@ -7,6 +7,7 @@
     "apps/web"
   ],
   "scripts": {
+    "demo": "npm run demo -w apps/api --",
     "dev": "concurrently -n api,web -c green,yellow \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "build": "npm run build -w apps/web && npm run build -w apps/api",
     "start": "npm run start -w apps/api",
@@ -24,6 +25,11 @@
     "@prisma/client@6.19.3": true,
     "@prisma/engines@6.19.3": true,
     "esbuild@0.28.2": true,
-    "prisma@6.19.3": true
+    "prisma@6.19.3": true,
+    "@embedded-postgres/windows-x64@18.7.0-beta.19": true,
+    "@embedded-postgres/darwin-arm64@18.7.0-beta.19": true,
+    "@embedded-postgres/darwin-x64@18.7.0-beta.19": true,
+    "@embedded-postgres/linux-x64@18.7.0-beta.19": true,
+    "@embedded-postgres/linux-arm64@18.7.0-beta.19": true
   }
 }

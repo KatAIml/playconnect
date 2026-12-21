@@ -18,8 +18,6 @@ services:
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
-      - key: ANTHROPIC_API_KEY
-        sync: false # set it in the dashboard to turn on the Claude assistant
 
 databases:
   - name: playconnect-db

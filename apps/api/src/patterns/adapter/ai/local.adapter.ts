@@ -7,9 +7,13 @@ const SPORT_WORDS: Record<string, (typeof SPORTS)[number]> = {
 };
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
-/** Offline adapter: keyword rules. Less flexible than Claude, but always available. */
-export class RuleBasedAssistant implements Assistant {
-  readonly name = "rules" as const;
+/**
+ * Simulated AI assistant: understands short requests in English, French and Darija
+ * ("padel tonight after 7", "foot ce soir", "tennis ghedda") with keyword and pattern
+ * rules. Runs on our server: no external API, no key, no personal data sent anywhere.
+ */
+export class LocalAssistant implements Assistant {
+  readonly name = "local";
 
   async parseSearch(query: string, ctx: SearchContext): Promise<SearchFilters> {
     const q = query.toLowerCase();

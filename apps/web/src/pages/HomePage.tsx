@@ -14,7 +14,7 @@ interface Stats { gamesThisTerm: number; hoursThisTerm: number; peopleMet: numbe
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning," : h < 18 ? "Good afternoon," : "Good evening,"; };
 interface SearchResult {
-  source: "claude" | "rules";
+  source: string;
   filters: { sport: string | null; level: string | null; date: string | null; afterHour: number | null; beforeHour: number | null };
   games: BoardGame[];
   freeSlots: { facilityId: number; facility: string; date: string; hour: number; price: number }[];
@@ -141,7 +141,7 @@ export default function HomePage() {
               {result.filters.afterHour != null && <span className="chip green">from {hourLabel(result.filters.afterHour)}</span>}
               {result.filters.beforeHour != null && <span className="chip green">until {hourLabel(result.filters.beforeHour)}</span>}
             </div>
-            <span className="source">Understood by {result.source === "claude" ? "Claude (AI)" : "the built-in parser"}</span>
+            <span className="source">✦ Smart search understood your request (runs on our server, no external AI)</span>
             {result.games.length > 0 && <h3>Open games</h3>}
             {result.games.slice(0, 3).map((g) => <GameCard key={g.id} game={g} today={today} />)}
             {result.freeSlots.length > 0 && <h3>Free courts</h3>}

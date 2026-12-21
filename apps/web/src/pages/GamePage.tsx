@@ -195,7 +195,7 @@ export default function GamePage() {
                 <div className="stack">
                   <textarea rows={3} value={invite.message} onChange={(e) => setInvite({ ...invite, message: e.target.value })} />
                   <div className="row between">
-                    <span className="source">Written by {invite.source === "claude" ? "Claude (AI)" : "a template"}</span>
+                    <span className="source">✦ Written for you by PlayConnect</span>
                     <button className="btn small" onClick={() => { navigator.clipboard?.writeText(invite.message); toast("Copied. Paste it in your group chat."); }}>Copy</button>
                   </div>
                 </div>
