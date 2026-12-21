@@ -18,7 +18,7 @@
   <rect x="40" y="44" width="400" height="70" rx="6" fill="#e6efe9" stroke="#0f3d2e" stroke-width="1.5"/>
   <use href="#comp" x="414" y="50" width="18" height="16"/>
   <text x="54" y="64" font-weight="700">«component» React SPA (Vite, TypeScript)</text>
-  <text x="54" y="82">Student app, mobile-first: Home · Book · Games · Inbox · Profile</text>
+  <text x="54" y="82">Student app: Home · Book · Games (lobbies) · Inbox · Profile · Leaderboard</text>
   <text x="54" y="100">Staff dashboard, desktop: closures · rules · usage</text>
   <rect x="470" y="44" width="230" height="70" rx="6" fill="#fff" stroke="#8a9a91" stroke-dasharray="5 4"/>
   <use href="#comp" x="674" y="50" width="18" height="16"/>
@@ -55,14 +55,14 @@
   <rect x="40" y="302" width="560" height="96" rx="6" fill="#fff" stroke="#0f3d2e" stroke-width="1.5"/>
   <text x="54" y="322" font-weight="700">Business layer · Services + BookingFacade (MVC "M": rules)</text>
   <text x="54" y="340">BookingFacade: book(), cancel()  ·  AvailabilityService · GameService</text>
-  <text x="54" y="358">ProfileService · StaffService · AssistantService · AuthService</text>
-  <text x="54" y="376">Domain rules (pure functions): pricing, refunds, weekly cap, booking window</text>
+  <text x="54" y="358">Profile · Staff · Assistant · Auth · Leaderboard services</text>
+  <text x="54" y="376">Domain rules (pure functions): pricing, refunds, weekly cap, Elo ratings</text>
   <text x="54" y="392" fill="#5f6f68">no SQL here: only calls repositories below</text>
 
   <line x1="320" y1="398" x2="320" y2="420" stroke="#15211c" marker-end="url(#arr)"/>
   <rect x="40" y="422" width="560" height="74" rx="6" fill="#fff" stroke="#0f3d2e" stroke-width="1.5"/>
   <text x="54" y="442" font-weight="700">Data access layer · Repositories (Prisma ORM)</text>
-  <text x="54" y="460">user · facility · booking · game · notification · rule · report</text>
+  <text x="54" y="460">user · facility · booking · game · rating · notification · rule · report</text>
   <text x="54" y="478" fill="#5f6f68">only layer that talks to the database; transactions live here</text>
 
   <rect x="40" y="512" width="270" height="54" rx="6" fill="#fff" stroke="#0f3d2e"/>
@@ -88,9 +88,10 @@
   <text x="644" y="438">EventBus (subject) → NotificationObserver,</text>
   <text x="644" y="454">RealtimeObserver (Socket.IO)</text>
   <text x="644" y="480" font-weight="700" fill="#0f3d2e">Strategy (behavioral)</text>
-  <text x="644" y="496">ScoringStrategy ← WeightedRuleScoring</text>
-  <text x="644" y="512">(matchmaking score + reasons, no demographics)</text>
-  <text x="644" y="544" fill="#5f6f68">All in apps/api/src/patterns/</text>
+  <text x="644" y="496">ScoringStrategy ← WeightedRuleScoring,</text>
+  <text x="644" y="512">RatingAwareScoring (ranked lobbies)</text>
+  <text x="644" y="528">score + reasons, no demographics</text>
+  <text x="644" y="554" fill="#5f6f68">All in apps/api/src/patterns/</text>
 
   <!-- Arrows to external Claude -->
   <path d="M900 204 L900 114" stroke="#c46a12" stroke-width="1.5" marker-end="url(#arrO)"/>
@@ -104,8 +105,8 @@
   <rect x="50" y="648" width="300" height="44" fill="#e6efe9" stroke="none"/>
   <line x1="50" y1="648" x2="50" y2="692" stroke="#0f3d2e"/><line x1="350" y1="648" x2="350" y2="692" stroke="#0f3d2e"/>
   <ellipse cx="200" cy="692" rx="150" ry="10" fill="#e6efe9" stroke="#0f3d2e"/>
-  <text x="120" y="672" font-weight="700">PostgreSQL (16 tables)</text>
+  <text x="120" y="672" font-weight="700">PostgreSQL (17 tables)</text>
   <text x="380" y="650">From our CSC 3326 database: user, sport, interest, facility, booking, game,</text>
-  <text x="380" y="668">game_member, join_request (+ availability, notification, rules, closures, reports)</text>
+  <text x="380" y="668">game_member, join_request (+ availability, rating, game_result, notification, rules…)</text>
   <text x="380" y="686" font-weight="700">Partial unique index: one CONFIRMED booking per facility + date + hour (NFR-05)</text>
 </svg>

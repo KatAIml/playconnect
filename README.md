@@ -20,8 +20,11 @@ CSC 3324 Software Engineering · Final project · Team: Khalil Berjaoui, Mohamed
 | Profile | Sports with a level per sport, weekly free hours, short bio | FR-02, FR-03 |
 | Booking | Live slot grid (free, booked, team, closed, past), booking in three screens, prices with the lights fee, weekly cap shown, cancel and refund | FR-05 to FR-08, FR-11, FR-36 |
 | Game types | Private, Mixed (public) or Club. Mixed games show the roster count, for example 3/4 | FR-09, FR-10 |
-| Match board | Open Mixed games ranked for you, with a match score and the reasons for it. Filters by sport, day and level | FR-12 to FR-15 |
-| Filling a game | Request then accept. The host sees up to 10 suggested players and can invite them | FR-16, FR-18, FR-19, FR-21 |
+| Match board | Open Mixed games ranked for you, with a match score and the reasons for it. Filters by sport, day and level. Four views: **For you**, **Need players** (starting within 24 h and still short), **Meet people** and **Ranked** | FR-12 to FR-15 |
+| Meeting people | **Social lobbies** marked "Newcomers welcome", and an **"I'm new at AUI"** profile flag: first-semester and exchange students see these lobbies first. Open to everyone who wants to meet new players | UN-02, UN-03, UN-05 |
+| Filling a game | Request then accept. The host sees up to 10 suggested players and can invite them, or tap **"Fill my team"** to invite the best matches for every free spot | FR-16, FR-18, FR-19, FR-21, UN-04 |
+| Ranked lobbies | A game can be **ranked**. After it, the host records the teams and the winner, and each player's **Elo rating** for that sport changes. Ranked games are matched by similar rating | Extension |
+| Leaderboard | For each sport: top ratings, **most active** players (games in the last 30 days) and **most social** players (different people played with) | Extension |
 | AI assistant | Ask in your own words ("padel tonight after 7, intermediate") to get matching open games and free courts. It can also write an invitation message | AI integration |
 | Notifications | In-app inbox, live updates over WebSocket, a reminder 60 minutes before the game, and a "not full" alert to the host 45 minutes before | FR-22 to FR-24 |
 | Staff | Close a slot (any booking there is cancelled with a full refund and its players are notified), booking rules, usage dashboard, player reports | FR-27, FR-31, FR-34, UN-10 |
@@ -81,7 +84,7 @@ Two FR-xx IDs are ours, from our requirements document: FR-27 (report a player) 
 | **Facade** | Structural | [`patterns/facade/booking.facade.ts`](apps/api/src/patterns/facade/booking.facade.ts) | `book()` and `cancel()` hide nine subsystems from the controller: rules, facilities, timetable, closures, quota, pricing, the factory, the repositories and the events. |
 | **Adapter** | Structural | [`patterns/adapter/auth/`](apps/api/src/patterns/adapter/auth/), [`patterns/adapter/ai/`](apps/api/src/patterns/adapter/ai/) | `AuthProvider` adapts our own email login now and AUI's Microsoft Entra ID later. `Assistant` adapts the Anthropic API, or the offline rules, to one interface. |
 | **Observer** | Behavioral | [`patterns/observer/`](apps/api/src/patterns/observer/) | Services publish events to the `EventBus`. `NotificationObserver` stores notifications and `RealtimeObserver` pushes them over Socket.IO. The booking code doesn't know who is listening. |
-| **Strategy** | Behavioral | [`patterns/strategy/scoring.ts`](apps/api/src/patterns/strategy/scoring.ts) | The matchmaking score sits behind `ScoringStrategy`, so a learned model can replace `WeightedRuleScoring` without any change to the services. |
+| **Strategy** | Behavioral | [`patterns/strategy/scoring.ts`](apps/api/src/patterns/strategy/scoring.ts) | The matchmaking score sits behind `ScoringStrategy`. `WeightedRuleScoring` scores sport, level, free hours, history and social lobbies. `RatingAwareScoring` wraps it to add rating closeness for ranked lobbies. A learned model could replace either one without any change to the services. |
 
 ---
 
@@ -89,7 +92,8 @@ Two FR-xx IDs are ours, from our requirements document: FR-27 (report a player) 
 
 1. **Natural-language search** (`POST /api/assistant/search`). Claude receives the student's sentence and today's date. It returns filters (sport, level, date, hour range) that are checked against a schema (`claude.adapter.ts`, using `messages.parse` with a Zod schema). The service then runs the normal match board and slot search with those filters. The answer says which engine understood the request: "Claude (AI)" or "the built-in parser".
 2. **Invitation writer** (`POST /api/games/:id/invite-message`). Writes a short invitation the host can paste into a group chat.
-3. **Matchmaking** (`WeightedRuleScoring`). An explainable score from 0 to 100, with its reasons shown to the student (FR-15): sport 40, level 25, free at that hour 20, played together before up to 10, how full the game is 5.
+3. **Matchmaking** (`WeightedRuleScoring` + `RatingAwareScoring`). An explainable score from 0 to 100, with its reasons shown to the student (FR-15): sport 40, level 25, free at that hour 20, played together before up to 10, how full the game is 5, newcomers lobby +15 for new students (+5 for others). In ranked games it adds +10 for a similar rating (within 100 points) and takes off 15 for a gap of more than 300.
+4. **Ratings** (`domain/elo.ts`). Team Elo (K = 32): each team's strength is the average of its players' ratings.
 
 Fairness and privacy (NFR-12, Law 09-08): the data model has no gender, nationality or ethnicity, and a unit test checks that extra fields don't change the score. Only game facts are sent to Claude, never other students' profiles. AI suggests, the host decides.
 
@@ -102,7 +106,7 @@ To turn on Claude, set `ANTHROPIC_API_KEY`. The model defaults to `claude-opus-5
 ## Testing
 
 ```bash
-npm test          # 70 tests: unit + integration (needs PostgreSQL, see below)
+npm test          # 89 tests: unit + integration (needs PostgreSQL, see below)
 ```
 
 | Level | File | What it covers |
@@ -110,6 +114,8 @@ npm test          # 70 tests: unit + integration (needs PostgreSQL, see below)
 | Unit, EP + BVA | `tests/unit/pricing.test.ts` | Hour partitions (invalid below 0, day, with lights, invalid above 23) and the boundaries -1/0, 17/18 and 23/24. Refund partitions (started, late, early) and the boundaries -1/0 and 23/24/25. |
 | Unit, EP + BVA | `tests/unit/rules.test.ts` | Weekly cap 0/1/2/3, booking window -1/0/7/8, which slot state wins, week boundaries |
 | Unit, patterns | `tests/unit/patterns.test.ts` | Factory capacity limits (1/2/4/5), the strategy's ranking and fairness, the observer isolating a failure, the adapter falling back |
+| Unit, EP + BVA | `tests/unit/elo.test.ts` | Expected score, win/draw/loss deltas, the rating-gap boundaries 100/101 and 300/301, newcomer lobbies ranked first |
+| Integration | `tests/integration/social-ranked.api.test.ts` | Social lobbies shown first to newcomers, "Need players", "Fill my team", recording a ranked result (1000 → 1016 / 984), team checks, the leaderboards |
 | Integration | `tests/integration/booking.api.test.ts` | The real Express app and a real PostgreSQL database: sign-in, booking, team periods, opening-hour BVA (7/8/22/23), **50 concurrent bookings giving exactly 1 winner**, cancelling, Sara's whole scenario, invitations, private games, staff closures, rules, and the assistant |
 
 CI (`.github/workflows/ci.yml`) runs every test and the build on each push, against a PostgreSQL service container.
@@ -126,7 +132,7 @@ Requirements: Node.js 20 or later, and PostgreSQL 14 or later.
 npm install
 cp apps/api/.env.example apps/api/.env      # then set DATABASE_URL
 npm run db:migrate                          # creates the tables
-npm run db:seed                             # demo data: 48 users, ~125 bookings
+npm run db:seed                             # demo data: 48 users, ~130 bookings, ranked history
 npm run dev                                 # API on :4000, web app on :5173
 ```
 
@@ -160,12 +166,12 @@ apps/
       services/           business layer
       patterns/           factory · facade · adapter · observer · strategy
       repositories/       data access layer (Prisma)
-      domain/             pure rules: pricing, rules, time, errors
+      domain/             pure rules: pricing, rules, Elo, time, errors
       jobs/               reminder job
       realtime/           Socket.IO server
     tests/                unit + integration
   web/                    React + Vite + TypeScript
-    src/pages/            Home, Book, Games, Game, Inbox, Profile, Staff, Login
+    src/pages/            Home, Book, Games, Game, Inbox, Profile, Leaderboard, Staff, Login
 docs/                     architecture diagram, usability test plan
 ```
 
