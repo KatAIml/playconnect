@@ -28,6 +28,7 @@ function recipients(e: DomainEvent): number[] {
     case "game.full":
     case "game.reminder": return e.memberIds;
     case "game.notFull": return [e.hostId];
+    case "game.result": return e.changes.map((c) => c.userId);
     case "booking.cancelled": return e.memberIds;
     default: return [];
   }

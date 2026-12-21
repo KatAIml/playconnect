@@ -20,6 +20,8 @@ export interface GamePolicy {
   readonly listedOnBoard: boolean;
   /** Can a stranger send a join request (FR-18)? */
   readonly acceptsJoinRequests: boolean;
+  /** Can the result update ratings (ranked lobby)? */
+  readonly allowsRanked: boolean;
   capacity(requested: number | undefined, sportDefault: number): number;
 }
 
@@ -27,6 +29,7 @@ class PrivateGamePolicy implements GamePolicy {
   readonly type = "PRIVATE" as const;
   readonly listedOnBoard = false;
   readonly acceptsJoinRequests = false;
+  readonly allowsRanked = true;
   capacity(requested: number | undefined, sportDefault: number) {
     return clamp(requested ?? sportDefault, 2, sportDefault);
   }
@@ -36,6 +39,7 @@ class MixedGamePolicy implements GamePolicy {
   readonly type = "MIXED" as const;
   readonly listedOnBoard = true;
   readonly acceptsJoinRequests = true;
+  readonly allowsRanked = true;
   capacity(requested: number | undefined, sportDefault: number) {
     return clamp(requested ?? sportDefault, 2, sportDefault);
   }
@@ -45,6 +49,7 @@ class ClubGamePolicy implements GamePolicy {
   readonly type = "CLUB" as const;
   readonly listedOnBoard = false;
   readonly acceptsJoinRequests = false;
+  readonly allowsRanked = false; // club training sessions are not competitive
   // a club session can take a few extra players (substitutes)
   capacity(requested: number | undefined, sportDefault: number) {
     return clamp(requested ?? sportDefault + 2, 2, sportDefault + 4);
@@ -56,6 +61,8 @@ export interface GamePlan {
   capacity: number;
   level: Level | null;
   note: string | null;
+  ranked: boolean;
+  newcomersWelcome: boolean;
 }
 
 /** Creator */
@@ -64,9 +71,16 @@ export abstract class GameCreator {
   protected abstract createPolicy(): GamePolicy;
 
   /** Template that uses the product; identical for all kinds of game */
-  planGame(opts: { capacity?: number; sportDefault: number; level?: Level | null; note?: string | null }): GamePlan {
+  planGame(opts: {
+    capacity?: number; sportDefault: number; level?: Level | null; note?: string | null;
+    ranked?: boolean; newcomersWelcome?: boolean;
+  }): GamePlan {
     const policy = this.createPolicy();
+    if (opts.ranked && !policy.allowsRanked) throw badRequest(`${policy.type.toLowerCase()} games cannot be ranked`);
     return {
+      ranked: Boolean(opts.ranked),
+      // only public lobbies can welcome strangers
+      newcomersWelcome: policy.listedOnBoard && Boolean(opts.newcomersWelcome),
       type: policy.type,
       capacity: policy.capacity(opts.capacity, opts.sportDefault),
       level: opts.level ?? null,

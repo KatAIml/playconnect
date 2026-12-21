@@ -39,7 +39,7 @@ export const bookingRepo = {
    */
   createWithGame: async (b: {
     facilityId: number; sportId: number; hostId: number; date: string; startHour: number; price: number;
-    game: { type: GameType; capacity: number; level: Level | null; note: string | null };
+    game: { type: GameType; capacity: number; level: Level | null; note: string | null; ranked: boolean; newcomersWelcome: boolean };
   }) => {
     try {
       return await prisma.booking.create({

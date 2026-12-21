@@ -29,6 +29,8 @@ export interface BookInput {
   capacity?: number;
   level?: Level | null;
   note?: string | null;
+  ranked?: boolean;
+  newcomersWelcome?: boolean;
 }
 
 export const bookingFacade = {
@@ -69,6 +71,7 @@ export const bookingFacade = {
 
     const plan = creatorFor(input.type).planGame({
       capacity: input.capacity, sportDefault: sport.playersPerGame, level: input.level, note: input.note,
+      ranked: input.ranked, newcomersWelcome: input.newcomersWelcome,
     });
     const booking = await bookingRepo.createWithGame({
       facilityId: facility.id, sportId: sport.id, hostId: user.id, date: input.date, startHour: input.startHour,

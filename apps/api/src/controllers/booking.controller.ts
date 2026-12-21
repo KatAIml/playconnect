@@ -16,6 +16,8 @@ const BookBody = z.object({
   capacity: z.number().int().min(2).max(22).optional(),
   level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).nullable().optional(),
   note: z.string().max(200).nullable().optional(),
+  ranked: z.boolean().optional(),
+  newcomersWelcome: z.boolean().optional(),
 });
 
 bookingController.post("/bookings", handle(async (req, res) => {

@@ -14,6 +14,7 @@ profileController.put("/me", handle(async (req, res) => {
   const body = z.object({
     name: z.string().min(2).max(60).optional(),
     bio: z.string().max(200).nullable().optional(),
+    newToAui: z.boolean().optional(),
     interests: z.array(z.object({ sportId: z.number().int(), level: Level })).max(10).optional(),
     availability: z.array(z.object({
       weekday: z.number().int().min(0).max(6), startHour: z.number().int().min(0).max(23), endHour: z.number().int().min(1).max(24),

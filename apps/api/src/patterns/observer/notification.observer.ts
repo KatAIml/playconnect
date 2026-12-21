@@ -21,6 +21,10 @@ export class NotificationObserver implements Observer {
         return notificationRepo.addMany(e.memberIds, "full", "Your game is full. Game on!", link);
       case "game.reminder":
         return notificationRepo.addMany(e.memberIds, "reminder", `Reminder: ${e.label} starts in 1 hour`, link);
+      case "game.result":
+        await Promise.all(e.changes.map((c) => notificationRepo.add(c.userId, "result",
+          `Result recorded. Your ${e.sportName} rating: ${c.before} → ${c.after} (${c.after >= c.before ? "+" : ""}${c.after - c.before})`, link)));
+        return;
       case "game.notFull":
         return notificationRepo.add(e.hostId, "not-full",
           `${e.label} is ${e.filled}/${e.capacity}. Keep waiting, invite suggested players, or cancel to release the slot.`, link);

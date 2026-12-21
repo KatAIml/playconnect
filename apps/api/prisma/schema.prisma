@@ -31,6 +31,17 @@ enum GameType {
   CLUB // club session, members invited by the captain
 }
 
+enum Team {
+  A
+  B
+}
+
+enum Outcome {
+  TEAM_A
+  TEAM_B
+  DRAW
+}
+
 enum BookingStatus {
   CONFIRMED
   CANCELLED
@@ -50,6 +61,8 @@ model User {
   passwordHash  String         @map("password_hash")
   role          Role           @default(STUDENT)
   bio           String?
+  // first-semester or exchange student: matchmaking favours "newcomers welcome" lobbies
+  newToAui      Boolean        @default(false) @map("new_to_aui")
   createdAt     DateTime       @default(now()) @map("created_at")
   interests     Interest[]
   availability  Availability[]
@@ -59,6 +72,7 @@ model User {
   notifications Notification[]
   reportsMade   Report[]       @relation("reporter")
   reportsGot    Report[]       @relation("reported")
+  ratings       Rating[]
 
   @@map("app_user")
 }
@@ -70,6 +84,7 @@ model Sport {
   interests      Interest[]
   facilities     FacilitySport[]
   bookings       Booking[]
+  ratings        Rating[]
 
   @@map("sport")
 }
@@ -186,11 +201,16 @@ model Game {
   capacity           Int
   level              Level?
   note               String?
+  // ranked lobby: the result updates every player's rating
+  ranked             Boolean       @default(false)
+  // social lobby: open to anyone who wants to meet new people
+  newcomersWelcome   Boolean       @default(false) @map("newcomers_welcome")
   reminderSentAt     DateTime?     @map("reminder_sent_at")
   notFullAlertSentAt DateTime?     @map("not_full_alert_sent_at")
   booking            Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   members            GameMember[]
   requests           JoinRequest[]
+  result             GameResult?
 
   @@map("game")
 }
@@ -199,6 +219,7 @@ model GameMember {
   gameId   Int      @map("game_id")
   userId   Int      @map("user_id")
   joinedAt DateTime @default(now()) @map("joined_at")
+  team     Team? // set when a ranked result is recorded
   game     Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -256,4 +277,30 @@ model Report {
   reported   User     @relation("reported", fields: [reportedId], references: [id], onDelete: Cascade)
 
   @@map("report")
+}
+
+// Ranked play: one Elo rating per student and sport (starts at 1000)
+model Rating {
+  userId  Int   @map("user_id")
+  sportId Int   @map("sport_id")
+  rating  Int   @default(1000)
+  games   Int   @default(0)
+  wins    Int   @default(0)
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport   Sport @relation(fields: [sportId], references: [id])
+
+  @@id([userId, sportId])
+  @@index([sportId, rating])
+  @@map("rating")
+}
+
+model GameResult {
+  gameId     Int      @id @map("game_id")
+  outcome    Outcome
+  scoreA     Int?     @map("score_a")
+  scoreB     Int?     @map("score_b")
+  recordedAt DateTime @default(now()) @map("recorded_at")
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@map("game_result")
 }

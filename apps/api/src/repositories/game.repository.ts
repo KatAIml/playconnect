@@ -10,7 +10,8 @@ const detailInclude = {
       host: { select: { id: true, name: true } },
     },
   },
-  members: { include: { user: { select: { id: true, name: true, interests: { select: { sportId: true, level: true } } } } } },
+  members: { include: { user: { select: { id: true, name: true, newToAui: true, interests: { select: { sportId: true, level: true } }, ratings: { select: { sportId: true, rating: true } } } } } },
+  result: true,
   requests: { include: { user: { select: { id: true, name: true, interests: { select: { sportId: true, level: true } } } } }, orderBy: { createdAt: "asc" } },
 } satisfies Prisma.GameInclude;
 

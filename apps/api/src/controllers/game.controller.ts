@@ -5,6 +5,7 @@ import { gameRepo } from "../repositories/game.repository.js";
 import { toGameSummary } from "../services/mappers.js";
 import { handle } from "../middleware/errors.js";
 import { me } from "../middleware/auth.js";
+import { leaderboardService } from "../services/leaderboard.service.js";
 
 export const gameController = Router();
 
@@ -16,6 +17,7 @@ gameController.get("/games/board", handle(async (req, res) => {
     sportId: num(q.sportId), date: q.date ? String(q.date) : undefined,
     level: q.level ? (String(q.level) as "BEGINNER") : undefined,
     afterHour: num(q.afterHour), beforeHour: num(q.beforeHour),
+    view: ["soon", "social", "ranked"].includes(String(q.view)) ? (String(q.view) as "soon") : "foryou",
   }));
 }));
 
@@ -31,6 +33,21 @@ gameController.get("/games/:id/suggestions", handle(async (req, res) => res.json
 gameController.post("/games/:id/invite", handle(async (req, res) => {
   const { userId } = z.object({ userId: z.number().int() }).parse(req.body);
   res.status(201).json(await gameService.invite(me(req), Number(req.params.id), userId));
+}));
+
+gameController.post("/games/:id/invite-top", handle(async (req, res) => res.status(201).json(await gameService.inviteTop(me(req), Number(req.params.id)))));
+
+gameController.post("/games/:id/result", handle(async (req, res) => {
+  const body = z.object({
+    teamA: z.array(z.number().int()).min(1), teamB: z.array(z.number().int()).min(1),
+    outcome: z.enum(["TEAM_A", "TEAM_B", "DRAW"]),
+    scoreA: z.number().int().min(0).max(99).nullable().optional(), scoreB: z.number().int().min(0).max(99).nullable().optional(),
+  }).parse(req.body);
+  res.status(201).json(await gameService.recordResult(me(req), Number(req.params.id), body));
+}));
+
+gameController.get("/leaderboard", handle(async (req, res) => {
+  res.json(await leaderboardService.forSport(me(req).id, Number(req.query.sportId)));
 }));
 
 gameController.post("/games/:id/leave", handle(async (req, res) => res.json(await gameService.leave(me(req), Number(req.params.id)))));

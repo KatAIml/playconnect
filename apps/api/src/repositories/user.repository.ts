@@ -11,7 +11,8 @@ export const userRepo = {
     prisma.user.findUnique({
       where: { id },
       select: {
-        id: true, email: true, name: true, role: true, bio: true,
+        id: true, email: true, name: true, role: true, bio: true, newToAui: true,
+        ratings: { select: { sportId: true, rating: true, games: true, wins: true, sport: { select: { name: true } } } },
         interests: { select: { sportId: true, level: true, sport: { select: { name: true } } } },
         availability: { select: { weekday: true, startHour: true, endHour: true }, orderBy: [{ weekday: "asc" }, { startHour: "asc" }] },
       },
@@ -21,7 +22,7 @@ export const userRepo = {
 
   updateProfile: (
     id: number,
-    data: { name?: string; bio?: string | null },
+    data: { name?: string; bio?: string | null; newToAui?: boolean },
     interests?: { sportId: number; level: Level }[],
     availability?: { weekday: number; startHour: number; endHour: number }[],
   ) =>
@@ -42,9 +43,10 @@ export const userRepo = {
     prisma.user.findMany({
       where: { role: "STUDENT", ...(ids ? { id: { in: ids } } : {}) },
       select: {
-        id: true, name: true,
+        id: true, name: true, newToAui: true,
         interests: { select: { sportId: true, level: true } },
         availability: { select: { weekday: true, startHour: true, endHour: true } },
+        ratings: { select: { sportId: true, rating: true } },
       },
     }),
 
@@ -61,7 +63,8 @@ export const userRepo = {
     prisma.user.findUnique({
       where: { id },
       select: {
-        id: true, name: true, bio: true,
+        id: true, name: true, bio: true, newToAui: true,
+        ratings: { select: { rating: true, games: true, sport: { select: { name: true } } } },
         interests: { select: { level: true, sport: { select: { name: true } } } },
         _count: { select: { memberships: true } },
       },

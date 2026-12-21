@@ -18,11 +18,11 @@ export const profileService = {
   },
 
   update(userId: number, input: {
-    name?: string; bio?: string | null;
+    name?: string; bio?: string | null; newToAui?: boolean;
     interests?: { sportId: number; level: Level }[];
     availability?: { weekday: number; startHour: number; endHour: number }[];
   }) {
-    return userRepo.updateProfile(userId, { name: input.name, bio: input.bio }, input.interests, input.availability);
+    return userRepo.updateProfile(userId, { name: input.name, bio: input.bio, newToAui: input.newToAui }, input.interests, input.availability);
   },
 
   async bookings(userId: number) {
@@ -44,6 +44,10 @@ export const profileService = {
   publicProfile: async (id: number) => {
     const p = await userRepo.publicProfile(id);
     if (!p) throw notFound("Player not found");
-    return { id: p.id, name: p.name, bio: p.bio, sports: p.interests.map((i) => ({ sport: i.sport.name, level: i.level })), gamesPlayed: p._count.memberships };
+    return {
+      id: p.id, name: p.name, bio: p.bio, newToAui: p.newToAui, gamesPlayed: p._count.memberships,
+      sports: p.interests.map((i) => ({ sport: i.sport.name, level: i.level })),
+      ratings: p.ratings.filter((r) => r.games > 0).map((r) => ({ sport: r.sport.name, rating: r.rating, games: r.games })),
+    };
   },
 };

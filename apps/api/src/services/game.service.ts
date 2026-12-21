@@ -5,7 +5,9 @@ import { creatorFor } from "../patterns/factory/game-creators.js";
 import { defaultScoring, type PlayerFeatures, type ScoringStrategy, type GameFeatures } from "../patterns/strategy/scoring.js";
 import { eventBus } from "../patterns/observer/event-bus.js";
 import { badRequest, conflict, forbidden, notFound } from "../domain/errors.js";
-import { addDays, currentHour, fromDbDate, today, weekday } from "../domain/time.js";
+import { addDays, currentHour, fromDbDate, hoursUntil, today, weekday } from "../domain/time.js";
+import { average, START_RATING, teamDelta, type Outcome } from "../domain/elo.js";
+import { ratingRepo } from "../repositories/rating.repository.js";
 import { toGameSummary } from "./mappers.js";
 import type { AuthUser } from "./auth.service.js";
 
@@ -16,6 +18,8 @@ export interface BoardFilters {
   date?: string | null;
   afterHour?: number | null;
   beforeHour?: number | null;
+  /** foryou: ranked by match score · soon: short of players, starting within 24 h · social: newcomers welcome · ranked */
+  view?: "foryou" | "soon" | "social" | "ranked";
 }
 
 let scoring: ScoringStrategy = defaultScoring;
@@ -28,7 +32,13 @@ const isPast = (g: GameDetail) => {
   return d < now || (d === now && g.booking.startHour <= currentHour());
 };
 
+const ratingOf = (u: { ratings: { sportId: number; rating: number }[] }, sportId: number) =>
+  u.ratings.find((r) => r.sportId === sportId)?.rating ?? START_RATING;
+
 const gameFeatures = (g: GameDetail): GameFeatures => ({
+  ranked: g.ranked,
+  newcomersWelcome: g.newcomersWelcome,
+  avgRating: g.ranked ? average(g.members.map((m) => ratingOf(m.user, g.booking.sportId))) : undefined,
   sportId: g.booking.sportId,
   sportName: g.booking.sport.name,
   weekday: weekday(fromDbDate(g.booking.date)),
@@ -45,6 +55,8 @@ async function playerFeatures(userId: number): Promise<PlayerFeatures> {
     levels: new Map((u?.interests ?? []).map((i) => [i.sportId, i.level])),
     availability: u?.availability ?? [],
     pastTeammates: await userRepo.pastTeammates(userId),
+    newToAui: u?.newToAui ?? false,
+    ratings: new Map((u?.ratings ?? []).map((r) => [r.sportId, r.rating])),
   };
 }
 
@@ -67,12 +79,19 @@ export const gameService = {
       .filter((g) => !f.date || fromDbDate(g.booking.date) === f.date)
       .filter((g) => f.afterHour == null || g.booking.startHour >= f.afterHour)
       .filter((g) => f.beforeHour == null || g.booking.startHour <= f.beforeHour)
+      .filter((g) => f.view !== "social" || g.newcomersWelcome)
+      .filter((g) => f.view !== "ranked" || g.ranked)
+      .filter((g) => f.view !== "soon" || hoursUntil(fromDbDate(g.booking.date), g.booking.startHour) <= 24)
       .map((g) => {
         const match = scoring.score(me, gameFeatures(g));
         const myRequest = g.requests.find((r) => r.userId === user.id);
-        return { ...toGameSummary(g), match, myRequest: myRequest?.status ?? null };
+        const startsInHours = Math.round(hoursUntil(fromDbDate(g.booking.date), g.booking.startHour));
+        return { ...toGameSummary(g), match, startsInHours, myRequest: myRequest?.status ?? null };
       })
-      .sort((a, b) => b.match.score - a.match.score || a.date.localeCompare(b.date) || a.startHour - b.startHour);
+      .sort((a, b) =>
+        f.view === "soon"
+          ? a.startsInHours - b.startsInHours || (b.capacity - b.filled) - (a.capacity - a.filled)
+          : b.match.score - a.match.score || a.date.localeCompare(b.date) || a.startHour - b.startHour);
   },
 
   async detail(user: AuthUser, id: number) {
@@ -93,7 +112,12 @@ export const gameService = {
       isHost, isMember,
       acceptsRequests: policy.acceptsJoinRequests,
       myRequest: myRequest && { id: myRequest.id, status: myRequest.status },
-      members: g.members.map((m) => ({ id: m.userId, name: m.user.name, level: levelIn(m.user.interests) })),
+      canRecordResult: isHost && g.ranked && isPast(g) && !g.result && g.members.length >= 2,
+      result: g.result && { outcome: g.result.outcome, scoreA: g.result.scoreA, scoreB: g.result.scoreB },
+      members: g.members.map((m) => ({
+        id: m.userId, name: m.user.name, level: levelIn(m.user.interests), newToAui: m.user.newToAui,
+        team: m.team, rating: g.ranked ? ratingOf(m.user, g.booking.sportId) : null,
+      })),
       requests: isHost
         ? g.requests.filter((r) => r.status === "PENDING" || r.status === "INVITED").map((r) => ({
             id: r.id, status: r.status, message: r.message, user: { id: r.user.id, name: r.user.name, level: levelIn(r.user.interests) },
@@ -172,6 +196,47 @@ export const gameService = {
     const req = await gameRepo.upsertRequest(gameId, inviteeId, "INVITED", null);
     await eventBus.publish({ type: "request.invited", gameId, userId: inviteeId, hostName: user.name, sportName: g.booking.sport.name });
     return { id: req.id, status: req.status };
+  },
+
+  /** Fill the team: invite the best suggested players, as many as there are free spots. */
+  async inviteTop(user: AuthUser, gameId: number) {
+    const g = await loadGame(gameId);
+    const spots = g.capacity - g.members.length - g.requests.filter((r) => r.status === "INVITED").length;
+    if (spots <= 0) throw conflict("No free spots left to fill");
+    const best = (await this.suggestions(user, gameId)).slice(0, spots);
+    for (const p of best) await this.invite(user, gameId, p.id);
+    return { invited: best.map((p) => ({ id: p.id, name: p.name })) };
+  },
+
+  /** Ranked lobby: the host records the teams and the result; ratings change (Elo). */
+  async recordResult(user: AuthUser, gameId: number, input: { teamA: number[]; teamB: number[]; outcome: Outcome; scoreA?: number | null; scoreB?: number | null }) {
+    const g = await loadGame(gameId);
+    if (g.booking.hostId !== user.id) throw forbidden("Only the host records the result");
+    if (!g.ranked) throw badRequest("This game is not ranked");
+    if (!isPast(g)) throw badRequest("You can record the result once the game has started");
+    if (g.result) throw conflict("The result was already recorded");
+    const members = new Set(g.members.map((m) => m.userId));
+    const all = [...input.teamA, ...input.teamB];
+    if (input.teamA.length === 0 || input.teamB.length === 0) throw badRequest("Each team needs at least one player");
+    if (new Set(all).size !== all.length || all.length !== members.size || !all.every((id) => members.has(id))) {
+      throw badRequest("Put every player in exactly one team");
+    }
+
+    const sportId = g.booking.sportId;
+    const current = new Map(g.members.map((m) => [m.userId, ratingOf(m.user, sportId)]));
+    const deltaA = teamDelta(average(input.teamA.map((id) => current.get(id)!)), average(input.teamB.map((id) => current.get(id)!)), input.outcome);
+    const changes = all.map((id) => {
+      const inA = input.teamA.includes(id);
+      const before = current.get(id)!;
+      return { userId: id, before, after: before + (inA ? deltaA : -deltaA), won: input.outcome === (inA ? "TEAM_A" : "TEAM_B") };
+    });
+    await ratingRepo.recordResult({
+      gameId, sportId, outcome: input.outcome, scoreA: input.scoreA ?? null, scoreB: input.scoreB ?? null,
+      teams: all.map((id) => ({ userId: id, team: input.teamA.includes(id) ? "A" : "B" })),
+      changes: changes.map((c) => ({ userId: c.userId, newRating: c.after, won: c.won })),
+    });
+    await eventBus.publish({ type: "game.result", gameId, sportName: g.booking.sport.name, changes });
+    return { outcome: input.outcome, changes };
   },
 
   async leave(user: AuthUser, gameId: number) {

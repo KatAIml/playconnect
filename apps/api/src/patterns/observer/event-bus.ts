@@ -18,6 +18,7 @@ export type DomainEvent =
   | { type: "request.answered"; gameId: number; userId: number; accepted: boolean; byHost: boolean; hostId: number; name: string }
   | { type: "game.full"; gameId: number; memberIds: number[] }
   | { type: "game.reminder"; gameId: number; memberIds: number[]; label: string }
+  | { type: "game.result"; gameId: number; sportName: string; changes: { userId: number; before: number; after: number }[] }
   | { type: "game.notFull"; gameId: number; hostId: number; label: string; filled: number; capacity: number };
 
 export interface Observer {
