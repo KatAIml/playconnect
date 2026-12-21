@@ -7,7 +7,7 @@ import { NotificationObserver } from "./patterns/observer/notification.observer.
 import { RealtimeObserver } from "./patterns/observer/realtime.observer.js";
 import { startReminderJob } from "./jobs/reminders.js";
 
-const http = createServer(createApp());
+const http = createServer(createApp({ realtime: true }));
 const io = createSocketServer(http);
 
 // Observer pattern wiring: who reacts to domain events

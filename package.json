@@ -13,7 +13,8 @@
     "start": "npm run start -w apps/api",
     "test": "npm test -w apps/api",
     "db:migrate": "npm run db:migrate -w apps/api",
-    "db:seed": "npm run db:seed -w apps/api"
+    "db:seed": "npm run db:seed -w apps/api",
+    "vercel-build": "node scripts/vercel-build.js"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
@@ -31,5 +32,6 @@
     "@embedded-postgres/darwin-x64@18.7.0-beta.19": true,
     "@embedded-postgres/linux-x64@18.7.0-beta.19": true,
     "@embedded-postgres/linux-arm64@18.7.0-beta.19": true
-  }
+  },
+  "type": "module"
 }

@@ -29,7 +29,7 @@ export default function GamePage() {
   const [teams, setTeams] = useState<Record<number, "A" | "B">>({});
   const [scoreA, setScoreA] = useState("");
   const [scoreB, setScoreB] = useState("");
-  useRealtime("game:changed", useCallback((p: { gameId: number }) => { if (String(p.gameId) === id) game.reload(); }, [id, game.reload]));
+  useRealtime("game:changed", useCallback((p?: { gameId: number }) => { if (!p || String(p.gameId) === id) game.reload(); }, [id, game.reload]));
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
     setBusy(true);

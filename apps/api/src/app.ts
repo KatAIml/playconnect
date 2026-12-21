@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type RequestHandler } from "express";
 import cors from "cors";
 import path from "node:path";
 import fs from "node:fs";
@@ -18,12 +18,23 @@ import { staffController } from "./controllers/staff.controller.js";
  *   controllers (HTTP) -> services + facade (business rules) -> repositories (data access) -> PostgreSQL
  * Each layer only calls the layer below it.
  */
-export function createApp() {
+export interface AppOptions {
+  /** true when a Socket.IO server runs next to the API (not on serverless hosts such as Vercel) */
+  realtime?: boolean;
+  /** serve the built React client from this process (false on Vercel, which serves it from its CDN) */
+  serveWeb?: boolean;
+  /** extra middleware that runs before the routes */
+  before?: RequestHandler[];
+}
+
+export function createApp({ realtime = false, serveWeb = true, before = [] }: AppOptions = {}) {
   const app = express();
   app.use(cors());
   app.use(express.json({ limit: "100kb" }));
+  for (const mw of before) app.use(mw);
 
-  app.get("/api/health", (_req, res) => res.json({ ok: true }));
+  // the client asks this to know whether to open a WebSocket or poll for updates
+  app.get("/api/health", (_req, res) => res.json({ ok: true, realtime }));
   app.use("/api/auth", authController);
 
   const api = express.Router();
@@ -36,7 +47,7 @@ export function createApp() {
   // In production the same server also serves the built React client (apps/web/dist).
   const here = path.dirname(fileURLToPath(import.meta.url));
   const webDist = path.resolve(here, "../../web/dist");
-  if (fs.existsSync(webDist)) {
+  if (serveWeb && fs.existsSync(webDist)) {
     app.use(express.static(webDist));
     app.get("*", (_req, res) => res.sendFile(path.join(webDist, "index.html")));
   }

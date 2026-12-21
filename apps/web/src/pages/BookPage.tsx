@@ -59,8 +59,8 @@ export default function BookPage() {
   }, [facility, date]);
   useEffect(() => { loadSlots(); }, [loadSlots]);
   // live grid: another student booked or a staff member closed a slot
-  useRealtime("slots:changed", useCallback((p: { facilityId: number; date: string }) => {
-    if (facility && p.facilityId === facility.id && p.date === date) loadSlots();
+  useRealtime("slots:changed", useCallback((p?: { facilityId: number; date: string }) => {
+    if (facility && (!p || (p.facilityId === facility.id && p.date === date))) loadSlots();
   }, [facility, date, loadSlots]));
 
   useEffect(() => {
