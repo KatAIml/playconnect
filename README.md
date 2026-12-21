@@ -13,7 +13,7 @@ CSC 3324 Software Engineering · Final project · Khalil Berjaoui, Mohamed Amine
 | 🏗️ **Architecture diagram** | [`docs/architecture.svg`](docs/architecture.svg) |
 | 🧪 **Usability evaluation** | [`docs/usability-evaluation.md`](docs/usability-evaluation.md) |
 | 💻 **Repository** | https://github.com/KatAIml/playconnect |
-| 🌐 **Live app** | _Vercel link added after deployment_ ([how it is deployed](#deploy)) |
+| 🌐 **Live app** | **https://playconnect-tawny.vercel.app** (Vercel + Neon). Demo password `playconnect2026` |
 
 ---
 
