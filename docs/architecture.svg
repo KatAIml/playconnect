@@ -27,10 +27,10 @@
   <text x="484" y="100" fill="#5f6f68">uses the same REST API</text>
 
   <!-- External systems -->
-  <rect x="790" y="44" width="186" height="70" rx="6" fill="#fdf0e2" stroke="#c46a12" stroke-width="1.5"/>
-  <text x="804" y="64" font-weight="700">«external» Anthropic</text>
-  <text x="804" y="82">Claude Messages API</text>
-  <text x="804" y="100">structured outputs</text>
+  <rect x="790" y="44" width="186" height="70" rx="6" fill="#fff" stroke="#c46a12" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="804" y="64" font-weight="700" fill="#8a5a1c">«future» LLM provider</text>
+  <text x="804" y="82" fill="#8a5a1c">plugs in as another</text>
+  <text x="804" y="100" fill="#8a5a1c">Assistant adapter</text>
 
   <!-- Interfaces between client and server -->
   <line x1="160" y1="114" x2="160" y2="186" stroke="#15211c"/>
@@ -83,7 +83,7 @@
   <text x="644" y="338">repositories and events behind book() / cancel()</text>
   <text x="644" y="364" font-weight="700" fill="#0f3d2e">Adapter (structural)</text>
   <text x="644" y="380">AuthProvider ← AuiEmailAuth | AzureAdAuth (future)</text>
-  <text x="644" y="396">Assistant ← ClaudeAdapter | RuleBasedAssistant</text>
+  <text x="644" y="396">Assistant ← LocalAssistant (simulated AI)</text>
   <text x="644" y="422" font-weight="700" fill="#0f3d2e">Observer (behavioral)</text>
   <text x="644" y="438">EventBus (subject) → NotificationObserver,</text>
   <text x="644" y="454">RealtimeObserver (Socket.IO)</text>
@@ -94,9 +94,9 @@
   <text x="644" y="554" fill="#5f6f68">All in apps/api/src/patterns/</text>
 
   <!-- Arrows to external Claude -->
-  <path d="M900 204 L900 114" stroke="#c46a12" stroke-width="1.5" marker-end="url(#arrO)"/>
-  <text x="906" y="150" fill="#c46a12">HTTPS</text>
-  <text x="906" y="164" fill="#c46a12">(optional)</text>
+  <path d="M900 204 L900 114" stroke="#c46a12" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrO)"/>
+  <text x="906" y="150" fill="#c46a12">not used</text>
+  <text x="906" y="164" fill="#c46a12">in the demo</text>
 
   <!-- Data tier -->
   <path d="M320 496 L320 636" stroke="#15211c" stroke-width="1.5" marker-end="url(#arr)"/>

@@ -37,7 +37,7 @@
   <div class="meta">CSC 3324 Software Engineering · Final project · Al Akhawayn University<br>
   Khalil Berjaoui · Mohamed Amine Rachid · Yassine Sadik · Salma</div>
 </div>
-<div class="links"><b>GitHub:</b> <span class="fill">add the repository link</span> &nbsp;·&nbsp; <b>Live app:</b> <span class="fill">add the Render link</span> &nbsp;·&nbsp; Demo accounts: s.benali@aui.ma (student), n.amrani@aui.ma (staff), password <b>playconnect2026</b></div>
+<div class="links"><b>GitHub:</b> <span class="fill">repository link</span> &nbsp;·&nbsp; <b>Live app:</b> <span class="fill">deployment link</span> &nbsp;·&nbsp; <b>Run locally:</b> <code>npm install &amp;&amp; npm run demo</code> (Node 20+, nothing else needed) &nbsp;·&nbsp; Demo accounts: s.benali@aui.ma (student), n.amrani@aui.ma (staff), password <b>playconnect2026</b> &nbsp;·&nbsp; 4-min demo video in <i>docs/media/</i></div>
 
 <div class="cols">
 <h2>1. Problem statement</h2>
@@ -70,8 +70,8 @@
   <tr><td>Client</td><td>React 19, Vite, TypeScript</td><td>Reusable components, mobile-first, fast build</td></tr>
   <tr><td>Application</td><td>Node.js, Express, Socket.IO, Zod</td><td>One language end to end; live updates; validated input</td></tr>
   <tr><td>Data</td><td>PostgreSQL, Prisma ORM</td><td>Reuses our tested CSC 3326 design; versioned migrations; constraints enforced in the database</td></tr>
-  <tr><td>AI</td><td>Claude API (Anthropic SDK)</td><td>Structured outputs give validated filters</td></tr>
-  <tr><td>Quality / ops</td><td>Vitest, Supertest, GitHub Actions, Render</td><td>Tests and the build run on every push; HTTPS hosting</td></tr>
+  <tr><td>AI (simulated)</td><td>Local smart search, Strategy-based scoring, Elo</td><td>Explainable, offline, no student data leaves the server</td></tr>
+  <tr><td>Quality / ops</td><td>Vitest, Supertest, GitHub Actions, Render, embedded-postgres</td><td>Tests run on every push; one-command demo; HTTPS hosting</td></tr>
 </table>
 
 <div class="span">
@@ -79,25 +79,18 @@
 <img class="diagram" src="architecture.png" alt="PlayConnect architecture diagram" style="width: 86%; display: block; margin: 2px auto;">
 </div>
 <p><b class="g">Pattern: a layered architecture deployed as three tiers (client–server), with MVC at the presentation boundary.</b> The browser is the client tier: React, the View. A Node.js service is the application tier. A managed PostgreSQL server is the data tier. Inside the service, each layer only calls the layer below: <b>controllers</b> (HTTP and validation, MVC's Controller), then <b>services and BookingFacade</b> (business rules), then <b>repositories</b> (the only code that uses Prisma). The diagram shows the real folders of the repository.</p>
-<p><b>Why this pattern.</b> Each layer can be built and tested on its own, which suits a team of four. It is also what lets our tests reach the rules without HTTP and the whole stack through HTTP. We rejected <b>microservices</b>: one small domain does not justify network calls, separate deployments and distributed transactions, and they would make "one booking per slot" harder to guarantee. We rejected an <b>unlayered monolith</b>, where SQL ends up in the route handlers. <b>Trade-offs we chose:</b> consistency over speed, with a partial unique index in PostgreSQL so that, out of 50 simultaneous bookings of a slot, exactly one succeeds (NFR-05). Availability over AI quality: a rule-based fallback answers when the API is down. Simplicity over scale: one stateless service, which can run as several instances later.</p>
-<p><b>Design patterns.</b> <i>Factory Method</i>: GameCreator creates the Private, Mixed or Club policy. <i>Facade</i>: BookingFacade.book() and cancel(). <i>Adapter</i>: AuthProvider (email now, AUI Entra ID later) and Assistant (Claude or rules). <i>Observer</i>: an EventBus that notifies the notification and real-time observers. <i>Strategy</i>: WeightedRuleScoring, wrapped by RatingAwareScoring for ranked games.</p>
+<p><b>Why this pattern.</b> Each layer can be built and tested on its own, which suits a team of four. It is also what lets our tests reach the rules without HTTP and the whole stack through HTTP. We rejected <b>microservices</b>: one small domain does not justify network calls, separate deployments and distributed transactions, and they would make "one booking per slot" harder to guarantee. We rejected an <b>unlayered monolith</b>, where SQL ends up in the route handlers. <b>Trade-offs we chose:</b> consistency over speed, with a partial unique index in PostgreSQL so that, out of 50 simultaneous bookings of a slot, exactly one succeeds (NFR-05). Privacy over AI power: the assistant runs on our server, so no student data goes to an outside service. Simplicity over scale: one stateless service, which can run as several instances later.</p>
+<p><b>Design patterns.</b> <i>Factory Method</i>: GameCreator creates the Private, Mixed or Club policy. <i>Facade</i>: BookingFacade.book() and cancel(). <i>Adapter</i>: AuthProvider (email now, AUI Entra ID later) and Assistant (local search now, a language model later). <i>Observer</i>: an EventBus that notifies the notification and real-time observers. <i>Strategy</i>: WeightedRuleScoring, wrapped by RatingAwareScoring for ranked games.</p>
 
-<h2>7. AI integration</h2>
-<p><b>Natural-language search.</b> "padel tonight after 7, intermediate" is sent to Claude, which returns validated filters (sport, level, date, hours); the app then shows matching open games and free courts. Claude also writes the <b>invitation message</b> the host can paste into a group chat. The <b>matchmaking</b> score is explainable: sport, level, free hours, past teammates, social lobbies and, in ranked games, rating closeness. <b>Responsible AI:</b> the data model has no gender, nationality or ethnicity (NFR-12, checked by a unit test), only game facts are sent to the API (Law 09-08), and the AI suggests while the host decides.</p>
+<h2>7. AI integration (simulated)</h2>
+<p>The AI features are <b>simulated with explainable rules</b> and call no external API. They work offline, cost nothing and keep student data on our server. <b>Smart search</b> turns "padel tomorrow after 7, intermediate", "foot ce soir" or "tennis ghedda" (English, French, Darija) into structured filters, then shows matching open games and free courts. <b>Matchmaking</b> gives each game and player a score from 0 to 100 with its reasons shown: sport, level, free hours, past teammates, newcomer lobbies and, in ranked games, rating closeness. <b>Ratings</b> use team Elo (K = 32). The demo data simulates 48 player profiles built from our personas. <b>Responsible AI:</b> the data model has no gender, nationality or ethnicity (NFR-12, checked by a unit test), and the AI suggests while the host decides.</p>
 
 <h2>8. Testing and usability testing</h2>
-<p><b>Automated tests: 89, all passing; GitHub Actions runs them on every push.</b> Unit tests use equivalence partitioning and boundary values: lights at 17/18 h, refund at 23/24/25 h, weekly cap 1/2/3, booking window -1/0/7/8, rating gap 100/101 and 300/301. Integration tests use the real API and database: Sara's whole scenario, 50 concurrent bookings, team priority, staff closures, ranked results.</p>
-<p><b>Usability test</b> (protocol in <i>docs/usability-test.md</i>): 5 to 8 AUI students use their own phones and think aloud through 5 tasks taken from our scenarios, followed by the SUS questionnaire. Target: first booking in under 60 s for 8 out of 10 users (NFR-03).<br>
-<span class="fill">Results to add after running the test: number of participants, completion rate, average time for T2, average SUS score, the top 3 problems found and what we changed.</span></p>
+<p><b>Automated tests: 91, all passing; GitHub Actions runs them on every push.</b> Unit tests use equivalence partitioning and boundary values: lights at 17/18 h, refund at 23/24/25 h, weekly cap 1/2/3, booking window -1/0/7/8, rating gap 100/101 and 300/301. Integration tests use the real API and database: Sara's whole scenario, 50 concurrent bookings giving exactly 1, team priority, staff closures, ranked results.</p>
+<p><b>Usability evaluation</b> (<i>docs/usability-evaluation.md</i>), with three methods. (1) A <b>heuristic evaluation</b> with Nielsen's 10 heuristics: 7 fully met, and the 3 minor issues were fixed or planned. For example, "Mixed" now has an explanation, and a duplicate badge was removed. (2) A <b>scripted walkthrough with the Keystroke-Level Model</b>: 6 of 6 scenario tasks finish. Booking takes <b>7 taps, about 19 s</b> (NFR-03 target: under 60 s), and joining a game takes 2 taps. (3) A <b>WCAG 2.5.8 touch-target audit</b>: 26 controls under 24 px were found and fixed, leaving 0. The audit script is in the repository and anyone can run it again.</p>
 
 <h2>9. Team members' contributions</h2>
-<table>
-  <tr><th>Member</th><th>Contribution</th></tr>
-  <tr><td>Khalil Berjaoui</td><td class="fill">to fill in</td></tr>
-  <tr><td>Mohamed Amine Rachid</td><td class="fill">to fill in</td></tr>
-  <tr><td>Yassine Sadik</td><td class="fill">to fill in</td></tr>
-  <tr><td>Salma</td><td class="fill">to fill in</td></tr>
-</table>
+<p>PlayConnect was built <b>together by the whole team</b>: Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik and Salma. All four of us worked on every phase: requirements, personas and scenarios; architecture and design patterns; the database and the API; the web app; testing and the usability evaluation; and the documentation and demo video.</p>
 </div>
 </body>
 </html>

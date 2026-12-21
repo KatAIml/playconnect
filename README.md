@@ -1,14 +1,55 @@
+<p align="center"><img src="docs/media/hero.png" alt="PlayConnect: book a field, never play alone" width="100%"></p>
+
 # PlayConnect
 
-**Book a field. Never play alone.**
+**Book a field. Never play alone.** PlayConnect is a web app for Al Akhawayn University. Students see which courts are free right now and book one in three taps. Matchmaking then fills the game with compatible players, through social lobbies for newcomers and ranked lobbies for regular players. Sports Center staff manage closures, rules and usage from one dashboard.
 
-PlayConnect is a web app for Al Akhawayn University students. You can see which courts are free right now, book one in three screens, and fill your game with compatible players. Matchmaking looks at sport, level, free hours and past games. Sports Center staff close slots, set the booking rules and see usage data.
+CSC 3324 Software Engineering · Final project · Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik, Salma
 
-CSC 3324 Software Engineering · Final project · Team: Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik, Salma
+| | |
+|---|---|
+| 🎬 **Demo and pitch video** (4 min, narrated) | [`docs/media/PlayConnect_Demo_and_Pitch.mp4`](docs/media/PlayConnect_Demo_and_Pitch.mp4) |
+| 📄 **Two-page project description** | [`docs/PlayConnect_Project_Description.pdf`](docs/PlayConnect_Project_Description.pdf) |
+| 🏗️ **Architecture diagram** | [`docs/architecture.svg`](docs/architecture.svg) |
+| 🧪 **Usability evaluation** | [`docs/usability-evaluation.md`](docs/usability-evaluation.md) |
+| 🌐 **Live app** | _link added after deployment_ |
 
-- **Live app:** _add the Render link here after deploying (see [Deploy](#deploy))_
-- **Architecture diagram:** [`docs/architecture.svg`](docs/architecture.svg)
-- **Usability test plan:** [`docs/usability-test.md`](docs/usability-test.md)
+---
+
+## Run it in one command
+
+You only need **Node.js 20 or later**. No database to install, no Docker, no accounts, no API keys.
+
+```bash
+git clone <this repository>
+cd playconnect
+npm install
+npm run demo
+```
+
+Then open **http://localhost:4000**.
+
+`npm run demo` starts its own PostgreSQL server from `node_modules` (the [embedded-postgres](https://github.com/leinelissen/embedded-postgres) package). It then applies the migrations, loads the demo data (48 students and staff, about 130 bookings and a ranked history) and serves the app. The first run takes about a minute. Press `Ctrl+C` to stop. Run `npm run demo -- --reset` to start again from fresh demo data.
+
+**Demo accounts.** Every account uses the password `playconnect2026`, and the sign-in page has one-tap buttons for them.
+
+| Account | Persona | Try this |
+|---|---|---|
+| `s.benali@aui.ma` | **Sara**, a busy student who plays padel | Home → "Up next" card, smart search, open her padel game → **Suggest players** / **Fill my team** |
+| `l.novak@aui.ma` | **Lukas**, an exchange student, new at AUI | Games → **Meet people**: newcomer lobbies come first for him |
+| `m.alaoui@aui.ma` | **Mehdi**, the football club captain | Book → Annex field: team periods are greyed out |
+| `n.amrani@aui.ma` | **Nadia**, Sports Center staff | Staff dashboard → **Close a slot**, booking rules, usage charts |
+
+**A 5-minute tour**
+1. Sign in as Sara. Type `padel tomorrow after 7, intermediate` in **What do you want to play?** and tap a free court.
+2. Book it in three screens: place, time, then game setup. Make it **Mixed** and tick **Newcomers welcome**.
+3. Open **Games**. Every card shows a match score and the reasons for it. Try the **Need players**, **Meet people** and **Ranked** tabs.
+4. Open your game and tap **Suggest players**, or **Fill my team**.
+5. Open the **🏆 Leaderboard**: rating, most active and most social players, for each sport.
+6. Sign out and sign in as Nadia. Close a slot that is already booked: the booking is cancelled with a full refund and its players are notified.
+
+<p align="center"><img src="docs/media/screens.png" alt="Screens: home, smart search, booking grid, match board, suggestions, leaderboard" width="100%"></p>
+<p align="center"><img src="docs/media/staff.jpg" alt="Staff dashboard" width="80%"></p>
 
 ---
 
@@ -16,179 +57,161 @@ CSC 3324 Software Engineering · Final project · Team: Khalil Berjaoui, Mohamed
 
 | Area | Features | Requirements |
 |---|---|---|
-| Sign-in | AUI email only (`@aui.ma`), password hashed with bcrypt, 7-day JWT session | FR-01, NFR-06 |
-| Profile | Sports with a level per sport, weekly free hours, short bio | FR-02, FR-03 |
-| Booking | Live slot grid (free, booked, team, closed, past), booking in three screens, prices with the lights fee, weekly cap shown, cancel and refund | FR-05 to FR-08, FR-11, FR-36 |
-| Game types | Private, Mixed (public) or Club. Mixed games show the roster count, for example 3/4 | FR-09, FR-10 |
-| Match board | Open Mixed games ranked for you, with a match score and the reasons for it. Filters by sport, day and level. Four views: **For you**, **Need players** (starting within 24 h and still short), **Meet people** and **Ranked** | FR-12 to FR-15 |
-| Meeting people | **Social lobbies** marked "Newcomers welcome", and an **"I'm new at AUI"** profile flag: first-semester and exchange students see these lobbies first. Open to everyone who wants to meet new players | UN-02, UN-03, UN-05 |
-| Filling a game | Request then accept. The host sees up to 10 suggested players and can invite them, or tap **"Fill my team"** to invite the best matches for every free spot | FR-16, FR-18, FR-19, FR-21, UN-04 |
-| Ranked lobbies | A game can be **ranked**. After it, the host records the teams and the winner, and each player's **Elo rating** for that sport changes. Ranked games are matched by similar rating | Extension |
-| Leaderboard | For each sport: top ratings, **most active** players (games in the last 30 days) and **most social** players (different people played with) | Extension |
-| AI assistant | Ask in your own words ("padel tonight after 7, intermediate") to get matching open games and free courts. It can also write an invitation message | AI integration |
-| Notifications | In-app inbox, live updates over WebSocket, a reminder 60 minutes before the game, and a "not full" alert to the host 45 minutes before | FR-22 to FR-24 |
-| Staff | Close a slot (any booking there is cancelled with a full refund and its players are notified), booking rules, usage dashboard, player reports | FR-27, FR-31, FR-34, UN-10 |
-| Real AUI rules | Official-team periods always have priority. Prices follow the Athletics SRS: 40 MAD/h plus 20 MAD with lights; the annex field is 100 MAD/h | SRS |
+| Sign-in | AUI email only (`@aui.ma`), passwords hashed with bcrypt, a 7-day JWT session | FR-01, NFR-06 |
+| Profile | A level for each sport, weekly free hours, short bio, an "I'm new at AUI" flag | FR-02, FR-03 |
+| Booking | A live slot grid (free, booked, team, closed, past) and booking in 3 screens. Prices follow the Athletics rules (40 MAD/h, +20 MAD with lights). The weekly cap is shown before booking, and cancelling refunds the fee | FR-05 to FR-08, FR-11, FR-36 |
+| Game types | **Private**, **Mixed** (public) or **Club**, with a roster count such as 3/4 | FR-09, FR-10 |
+| Match board | Open games ranked for each student, with the reasons shown. Views: **For you**, **Need players** (starting within 24 h), **Meet people** and **Ranked** | FR-12 to FR-15 |
+| Filling a game | Request then accept. The host sees up to 10 suggested players and can tap **Fill my team** | FR-16, FR-18, FR-19, FR-21 |
+| Social lobbies | "Newcomers welcome" games, listed first for students new at AUI | UN-02, UN-03, UN-05 |
+| Ranked play | The host records the teams and the result, and each player's **Elo rating** for that sport changes. Ranked games pair players of similar rating | Extension |
+| Leaderboards | For each sport: top ratings, most active players and most social players | Extension |
+| Smart search | "padel tonight after 7", "foot ce soir", "tennis ghedda" become filters, then matching games and free courts | AI (simulated) |
+| Notifications | An inbox with live updates over WebSocket, a reminder 60 minutes before the game, and a "not full" alert to the host 45 minutes before | FR-22 to FR-24 |
+| Staff | Close slots (players are refunded and notified), set booking rules, see usage charts and player reports | FR-27, FR-31, FR-34 |
 
-Two FR-xx IDs are ours, from our requirements document: FR-27 (report a player) and FR-36 (my bookings).
+## How this project uses the course
 
----
-
-## Tech stack, and why
-
-| Tier | Choice | Why we chose it |
-|---|---|---|
-| Client | **React 19 + Vite + TypeScript** | Component-based UI: the same cards and roster appear on several screens. It is mobile-first (NFR-08: works from 360 px wide). Vite builds it in under a second. |
-| Application | **Node.js + Express + TypeScript** | One language from the browser to the server, so all four of us can work on any part. Express is small and doesn't hide the layers we wanted to show. |
-| Live updates | **Socket.IO** | The slot grid and join requests must update without reloading the page (FR-05, NFR-11). |
-| Data | **PostgreSQL + Prisma ORM** | We already designed and tested a PostgreSQL database for this idea in CSC 3326. Prisma gives typed queries and versioned migrations, so the schema lives in Git. Constraints such as "one confirmed booking per slot" stay in the database, where concurrency is handled correctly. |
-| AI | **Claude API (Anthropic SDK), structured outputs**, plus a rule-based fallback | Turns a free-text request into validated filters. Without an API key, or if the API is down, the app falls back to its own parser (see [AI integration](#ai-integration)). |
-| Hosting | **Render** (web service + managed PostgreSQL), **GitHub Actions** CI | One push builds, tests and deploys. HTTPS comes included (NFR-06). |
+| Course topic | Where to find it |
+|---|---|
+| **Requirements engineering** | Functional and non-functional requirements (FR-xx, NFR-xx), cited in the code comments and in the tables above. The personas and scenarios are the demo accounts |
+| **System modelling (UML)** | Component diagram: [`docs/architecture.svg`](docs/architecture.svg), with provided and required interfaces and stereotypes. It matches the real folders |
+| **Architectural design** | A layered architecture deployed as 3 tiers, with MVC at the boundary. The alternatives and quality trade-offs are explained [below](#architecture) |
+| **Design patterns** | Factory Method, Facade, Adapter, Observer and Strategy, each in [`apps/api/src/patterns/`](apps/api/src/patterns) |
+| **Software testing** | 91 tests: unit tests with equivalence partitioning and boundary values, plus integration tests and acceptance scenarios. CI runs them on every push |
+| **Usability** | A heuristic evaluation, a Keystroke-Level Model walkthrough and a WCAG touch-target audit, with the fixes applied: [`docs/usability-evaluation.md`](docs/usability-evaluation.md) |
+| **Ethics** | The matchmaking never uses gender, nationality or ethnicity (NFR-12, unit tested). No student data leaves the server (Law 09-08) |
+| **Process** | Incremental delivery in small, meaningful commits (see the history) and continuous integration with GitHub Actions |
 
 ---
 
 ## Architecture
 
-![Architecture diagram](docs/architecture.svg)
+<p align="center"><img src="docs/architecture.svg" alt="Architecture diagram" width="90%"></p>
 
-**Pattern: a layered architecture, deployed as three tiers (client–server).** MVC is used at the presentation boundary.
+**Pattern: a layered architecture deployed as three tiers (client–server), with MVC at the presentation boundary.**
 
-- **Three physical tiers.** The browser is the client tier: React, the "View". The Node.js service is the application tier. PostgreSQL is the data tier, and on Render it runs as a separate managed server. They talk over HTTPS/JSON and WebSocket (between client and server) and SQL over TLS (between server and database).
-- **Four logical layers inside the application tier.** Each layer only calls the one below it:
+- **Three physical tiers.** The browser is the client tier: the React views. The Node.js service is the application tier. PostgreSQL is the data tier. The tiers talk over HTTPS/JSON and WebSocket (between client and server) and SQL (between server and database).
+- **Four logical layers in the application tier.** Each one only calls the layer below it:
   1. `controllers/`: the presentation layer, MVC's "Controller". It reads the HTTP request, validates it with Zod, calls one service and returns JSON.
-  2. `services/` and `patterns/facade/`: the business layer. It holds the rules: booking window, weekly cap, team priority, pricing, refunds and matchmaking.
+  2. `services/` and `patterns/facade/`: the business layer, with the booking window, weekly cap, team priority, pricing, refunds and matchmaking.
   3. `repositories/`: the data access layer, the only code that uses Prisma. Transactions live here.
-  4. PostgreSQL, through Prisma.
-- **Pure domain rules** live in `domain/` (`pricing.ts`, `rules.ts`, `time.ts`). They don't touch the database, so they are easy to unit test.
+  4. PostgreSQL.
+- **Pure domain rules** live in `domain/` (`pricing.ts`, `rules.ts`, `elo.ts`, `time.ts`). They don't touch the database, which makes them easy to unit test.
 
-**Why this pattern, and not another:**
+**Why this pattern:**
 
 | Option | Verdict |
 |---|---|
-| **Layered + 3-tier** (chosen) | It matches our team and our size. Each layer can be built and tested on its own: the unit tests hit `domain/` and `patterns/`, the integration tests go through all the layers. We can change the database or the UI without touching the business rules. The cost is a little extra code going down through the layers, which is fine at our scale. |
-| Microservices | Too much for four students and one domain. We would get network calls, separate deployments and distributed transactions, and they would make "exactly one booking per slot" harder, not easier. |
+| **Layered + 3-tier** (chosen) | It suits a team of four and one domain. Each layer can be tested on its own, and the database or the UI can change without touching the business rules. The cost is a little extra code going down through the layers. |
+| Microservices | Too much for this scope. It brings network calls, separate deployments and distributed transactions, and those would make "exactly one booking per slot" harder to guarantee. |
 | Monolith without layers | Faster on day one, but SQL ends up in route handlers and the rules can't be tested without a database. |
-| Pure MVC | We use MVC's Controller and View, but our "Model" needed several layers of its own (services, then repositories). |
 
-**Quality-attribute trade-offs we made:**
-
-- **Consistency over raw speed.** A partial unique index (`booking_one_confirmed_per_slot`) makes the database refuse a second booking of the same slot. Tested: 50 simultaneous requests give exactly one booking (NFR-05).
-- **Availability over AI quality.** If the Claude API fails, the rule-based assistant answers instead.
-- **Simplicity over scale.** The API and the built React client run as one Render service. Because the API is stateless (JWT), more instances can be added later.
+**Quality trade-offs we chose:**
+- **Consistency over raw speed.** A partial unique index makes the database refuse a second booking of the same slot. 50 simultaneous requests give exactly 1 booking (NFR-05, tested).
+- **Privacy over AI power.** The assistant runs on our server, so no student data goes to an outside service.
+- **Simplicity over scale.** One stateless service: more instances can be added later because sessions are JWTs.
 
 ### Design patterns in the code
 
 | Pattern | Family | Where | What it solves |
 |---|---|---|---|
-| **Factory Method** | Creational | [`patterns/factory/game-creators.ts`](apps/api/src/patterns/factory/game-creators.ts) | `GameCreator.planGame()` calls the factory method `createPolicy()`. The Private, Mixed and Club creators each return their own policy: who can see the game, who can ask to join, its capacity. Adding a new game type means adding one class. |
-| **Facade** | Structural | [`patterns/facade/booking.facade.ts`](apps/api/src/patterns/facade/booking.facade.ts) | `book()` and `cancel()` hide nine subsystems from the controller: rules, facilities, timetable, closures, quota, pricing, the factory, the repositories and the events. |
-| **Adapter** | Structural | [`patterns/adapter/auth/`](apps/api/src/patterns/adapter/auth/), [`patterns/adapter/ai/`](apps/api/src/patterns/adapter/ai/) | `AuthProvider` adapts our own email login now and AUI's Microsoft Entra ID later. `Assistant` adapts the Anthropic API, or the offline rules, to one interface. |
-| **Observer** | Behavioral | [`patterns/observer/`](apps/api/src/patterns/observer/) | Services publish events to the `EventBus`. `NotificationObserver` stores notifications and `RealtimeObserver` pushes them over Socket.IO. The booking code doesn't know who is listening. |
-| **Strategy** | Behavioral | [`patterns/strategy/scoring.ts`](apps/api/src/patterns/strategy/scoring.ts) | The matchmaking score sits behind `ScoringStrategy`. `WeightedRuleScoring` scores sport, level, free hours, history and social lobbies. `RatingAwareScoring` wraps it to add rating closeness for ranked lobbies. A learned model could replace either one without any change to the services. |
+| **Factory Method** | Creational | [`patterns/factory/game-creators.ts`](apps/api/src/patterns/factory/game-creators.ts) | `GameCreator.planGame()` calls the factory method `createPolicy()`. The Private, Mixed and Club creators each return their own rules: visibility, join requests, capacity, whether the game can be ranked. |
+| **Facade** | Structural | [`patterns/facade/booking.facade.ts`](apps/api/src/patterns/facade/booking.facade.ts) | `book()` and `cancel()` hide 9 subsystems from the controller: rules, facilities, timetable, closures, quota, pricing, the factory, the repositories and the events. |
+| **Adapter** | Structural | [`patterns/adapter/`](apps/api/src/patterns/adapter) | `AuthProvider` adapts our own email login now, and AUI's Microsoft Entra ID single sign-on later (`azure-ad.adapter.ts`). The `Assistant` interface lets another search engine replace the local one. |
+| **Observer** | Behavioral | [`patterns/observer/`](apps/api/src/patterns/observer) | Services publish events to the `EventBus`. `NotificationObserver` stores notifications and `RealtimeObserver` pushes them over Socket.IO. The booking code doesn't know who is listening. |
+| **Strategy** | Behavioral | [`patterns/strategy/scoring.ts`](apps/api/src/patterns/strategy/scoring.ts) | `WeightedRuleScoring` scores sport, level, free hours, history and social lobbies. `RatingAwareScoring` wraps it to add rating closeness. Either one can be swapped without any change to the services. |
+
+### Tech stack
+
+| Tier | Choice | Why |
+|---|---|---|
+| Client | React 19, Vite, TypeScript | Reusable components, mobile-first (works from 360 px wide), fast builds |
+| Application | Node.js, Express, Socket.IO, Zod | One language end to end; live slot and request updates; validated input |
+| Data | PostgreSQL, Prisma ORM | Reuses the database we designed in CSC 3326; versioned migrations in Git; constraints enforced in the database |
+| Demo | embedded-postgres | One command to run everything, with nothing to install |
+| Quality | Vitest, Supertest, GitHub Actions | Unit and integration tests on every push |
+| Hosting | Render (blueprint in [`render.yaml`](render.yaml)) | A web service and managed PostgreSQL, with HTTPS |
 
 ---
 
-## AI integration
+## AI: smart search and matchmaking (simulated, runs locally)
 
-1. **Natural-language search** (`POST /api/assistant/search`). Claude receives the student's sentence and today's date. It returns filters (sport, level, date, hour range) that are checked against a schema (`claude.adapter.ts`, using `messages.parse` with a Zod schema). The service then runs the normal match board and slot search with those filters. The answer says which engine understood the request: "Claude (AI)" or "the built-in parser".
-2. **Invitation writer** (`POST /api/games/:id/invite-message`). Writes a short invitation the host can paste into a group chat.
-3. **Matchmaking** (`WeightedRuleScoring` + `RatingAwareScoring`). An explainable score from 0 to 100, with its reasons shown to the student (FR-15): sport 40, level 25, free at that hour 20, played together before up to 10, how full the game is 5, newcomers lobby +15 for new students (+5 for others). In ranked games it adds +10 for a similar rating (within 100 points) and takes off 15 for a gap of more than 300.
-4. **Ratings** (`domain/elo.ts`). Team Elo (K = 32): each team's strength is the average of its players' ratings.
+We wanted the "AI" features to work offline, cost nothing and keep student data on our server. So they are **simulated with explainable rules** and call no external AI service:
 
-Fairness and privacy (NFR-12, Law 09-08): the data model has no gender, nationality or ethnicity, and a unit test checks that extra fields don't change the score. Only game facts are sent to Claude, never other students' profiles. AI suggests, the host decides.
+1. **Smart search** ([`local.adapter.ts`](apps/api/src/patterns/adapter/ai/local.adapter.ts)). It reads English, French and Darija keywords and patterns for sport, level, day and hour ("padel tonight after 7", "foot ce soir", "tennis ghedda"). It returns structured filters, and the app then shows matching open games and free courts.
+2. **Matchmaking** ([`scoring.ts`](apps/api/src/patterns/strategy/scoring.ts)). An explainable score from 0 to 100, with the reasons shown to the student: sport 40, level 25, free at that hour 20, played together before up to 10, how full the game is 5. A newcomers lobby adds 15 for new students and 5 for others. In ranked games, a similar rating adds 10 and a gap of more than 300 points takes off 15.
+3. **Ratings** ([`elo.ts`](apps/api/src/domain/elo.ts)). Team Elo with K = 32: each team's strength is the average rating of its players.
+4. **Simulated players.** The demo data ([`prisma/seed.ts`](apps/api/prisma/seed.ts)) creates 48 profiles with sports, levels, free hours, newcomer flags and a ranked history, built from our personas.
 
-During development, we also used Claude Code as a coding assistant.
-
-To turn on Claude, set `ANTHROPIC_API_KEY`. The model defaults to `claude-opus-5-5` and can be changed with `ANTHROPIC_MODEL`.
+**Responsible AI.** The data model has no gender, nationality or ethnicity field, and a unit test checks that extra fields can't change a score. The AI suggests, and the host decides.
 
 ---
 
 ## Testing
 
 ```bash
-npm test          # 89 tests: unit + integration (needs PostgreSQL, see below)
+npm test     # 91 tests (unit + integration); needs a PostgreSQL, see "Development setup"
 ```
 
-| Level | File | What it covers |
+| Level | File | Covers |
 |---|---|---|
-| Unit, EP + BVA | `tests/unit/pricing.test.ts` | Hour partitions (invalid below 0, day, with lights, invalid above 23) and the boundaries -1/0, 17/18 and 23/24. Refund partitions (started, late, early) and the boundaries -1/0 and 23/24/25. |
+| Unit, EP + BVA | `tests/unit/pricing.test.ts` | Hour partitions and the boundaries -1/0, 17/18 and 23/24. Refund partitions and the boundaries -1/0 and 23/24/25 |
 | Unit, EP + BVA | `tests/unit/rules.test.ts` | Weekly cap 0/1/2/3, booking window -1/0/7/8, which slot state wins, week boundaries |
-| Unit, patterns | `tests/unit/patterns.test.ts` | Factory capacity limits (1/2/4/5), the strategy's ranking and fairness, the observer isolating a failure, the adapter falling back |
-| Unit, EP + BVA | `tests/unit/elo.test.ts` | Expected score, win/draw/loss deltas, the rating-gap boundaries 100/101 and 300/301, newcomer lobbies ranked first |
-| Integration | `tests/integration/social-ranked.api.test.ts` | Social lobbies shown first to newcomers, "Need players", "Fill my team", recording a ranked result (1000 → 1016 / 984), team checks, the leaderboards |
-| Integration | `tests/integration/booking.api.test.ts` | The real Express app and a real PostgreSQL database: sign-in, booking, team periods, opening-hour BVA (7/8/22/23), **50 concurrent bookings giving exactly 1 winner**, cancelling, Sara's whole scenario, invitations, private games, staff closures, rules, and the assistant |
+| Unit, EP + BVA | `tests/unit/elo.test.ts` | Expected score, win/draw/loss changes, the rating-gap boundaries 100/101 and 300/301, newcomer lobbies ranked first |
+| Unit, patterns | `tests/unit/patterns.test.ts` | Factory capacity limits, the strategy's ranking and fairness, the observer isolating a failing listener, smart search in 3 languages |
+| Integration | `tests/integration/booking.api.test.ts` | The real API and database: sign-in, booking, team periods, opening-hour BVA, **50 concurrent bookings giving exactly 1**, cancelling, Sara's whole scenario, staff closures and rules |
+| Integration | `tests/integration/social-ranked.api.test.ts` | Social lobbies, "Fill my team", ranked results (1000 → 1016 / 984), team checks, leaderboards |
 
-CI (`.github/workflows/ci.yml`) runs every test and the build on each push, against a PostgreSQL service container.
+## Usability
 
-**Usability testing.** The protocol, the tasks taken from our scenarios, the SUS questionnaire and the results sheet are in [`docs/usability-test.md`](docs/usability-test.md).
+Full report: [`docs/usability-evaluation.md`](docs/usability-evaluation.md). In short:
+- **Heuristic evaluation** (Nielsen's 10 heuristics): we fixed the issues that mattered and listed the rest as future work.
+- **Scripted walkthrough with the Keystroke-Level Model:** all 6 tasks finish. Booking takes **7 taps, about 19 s**, against the 60 s target of NFR-03.
+- **WCAG 2.5.8 touch-target audit:** 26 controls were under 24 px. After the fixes there are **0**. The script is in [`docs/usability/walkthrough.py`](docs/usability/walkthrough.py), and anyone can run it again.
 
 ---
 
-## Run it locally
-
-Requirements: Node.js 20 or later, and PostgreSQL 14 or later.
+## Development setup (with your own PostgreSQL)
 
 ```bash
 npm install
-cp apps/api/.env.example apps/api/.env      # then set DATABASE_URL
-npm run db:migrate                          # creates the tables
-npm run db:seed                             # demo data: 48 users, ~130 bookings, ranked history
-npm run dev                                 # API on :4000, web app on :5173
+cp apps/api/.env.example apps/api/.env    # set DATABASE_URL
+npm run db:migrate && npm run db:seed
+npm run dev                               # API on :4000, web on :5173 with hot reload
+npm test                                  # set TEST_DATABASE_URL for a separate test database
 ```
-
-Open http://localhost:5173. Every demo account uses the password `playconnect2026`:
-
-| Account | Persona |
-|---|---|
-| `s.benali@aui.ma` | Sara, a busy student who plays padel |
-| `m.alaoui@aui.ma` | Mehdi, captain of the football club |
-| `l.novak@aui.ma` | Lukas, an exchange student |
-| `n.amrani@aui.ma` | Nadia, Sports Center staff (opens the dashboard) |
-
-Tests use a separate database. Set `TEST_DATABASE_URL`; the default is `postgresql://playconnect@localhost:5433/playconnect_test`.
 
 ## Deploy
 
-The repository contains a Render Blueprint ([`render.yaml`](render.yaml)):
-
-1. Go to render.com, then **New → Blueprint**, and pick this GitHub repository.
-2. Render creates the PostgreSQL database and the web service. It builds both apps, runs the migrations and seeds the demo data on the first start.
-3. Optional: add `ANTHROPIC_API_KEY` in the service's Environment tab to turn on Claude.
+Use the Render Blueprint ([`render.yaml`](render.yaml)): **New → Blueprint** on render.com, then pick this repository. Render creates the database and the web service, runs the migrations and loads the demo data on the first start.
 
 ## Project structure
 
 ```
 apps/
-  api/                    Node.js + Express + TypeScript
-    prisma/               schema.prisma, migrations, seed.ts
+  api/                     Node.js + Express + TypeScript
+    prisma/                schema, migrations, demo data (seed.ts)
+    scripts/demo.ts        one-command demo (embedded PostgreSQL)
     src/
-      controllers/        presentation layer (HTTP)
-      services/           business layer
-      patterns/           factory · facade · adapter · observer · strategy
-      repositories/       data access layer (Prisma)
-      domain/             pure rules: pricing, rules, Elo, time, errors
-      jobs/               reminder job
-      realtime/           Socket.IO server
-    tests/                unit + integration
-  web/                    React + Vite + TypeScript
-    src/pages/            Home, Book, Games, Game, Inbox, Profile, Leaderboard, Staff, Login
-docs/                     architecture diagram, usability test plan
+      controllers/         presentation layer (HTTP)
+      services/            business layer
+      patterns/            factory · facade · adapter · observer · strategy
+      repositories/        data access layer (Prisma)
+      domain/              pure rules: pricing, rules, Elo, time
+      jobs/ realtime/      reminders, Socket.IO
+    tests/                 unit + integration
+  web/                     React + Vite + TypeScript (student app + staff dashboard)
+docs/                      diagram, PDF, usability evaluation, video and its source
 ```
+
+## Team
+
+PlayConnect was built **together by the whole team**: Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik and Salma. All four of us worked on every phase: requirements and personas, design and architecture, implementation, testing, the usability evaluation and the documentation.
 
 ## Future work
 
 - A mobile app (React Native with Expo) using the same REST API, with push notifications.
 - AUI single sign-on through `AzureAdAuthAdapter`, once AUI IT approves it.
-- Redis for short slot holds while a student fills in the booking form, and for rate limiting.
-- French interface (NFR-09), recurring club bookings with staff approval (FR-28, FR-32), attendance and reliability (FR-26).
-
-## Team contributions
-
-_To fill in by the team: who did what, with links to their commits._
-
-| Member | Contributions |
-|---|---|
-| Khalil Berjaoui | |
-| Mohamed Amine Rachid | |
-| Yassine Sadik | |
-| Salma | |
+- A hosted language model for smart search, added as another `Assistant` adapter, after a privacy review.
+- A think-aloud test with students and a SUS score, a French interface, recurring club bookings with staff approval, attendance tracking.

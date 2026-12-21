@@ -1,0 +1,62 @@
+[
+ {
+  "id": "intro",
+  "text": "At Al Akhawayn, booking a court means walking to the gym, filling in a form, and hoping enough friends show up. We built PlayConnect to fix that. Book a field. Never play alone."
+ },
+ {
+  "id": "problem",
+  "text": "In our survey of forty AUI students, more than half walked to the facility just to check if a court was free. And a booked court is not a game. You still need players, and newcomers often have nobody to ask."
+ },
+ {
+  "id": "home",
+  "text": "Students sign in with their AUI account. The home screen shows their next game, how much they played this term, and who they play with the most."
+ },
+ {
+  "id": "ai",
+  "text": "Instead of digging through menus, Sara just types what she wants, in English, French or Darija. Smart search turns her sentence into structured filters, and returns open games and free courts. It runs entirely on our own server. No external AI service, and no student data leaves the campus."
+ },
+ {
+  "id": "book",
+  "text": "Booking takes three screens. Sport and place, a live slot grid, then the game setup. Grey hours are protected for official teams, exactly like the Athletics timetable. Sara makes it a mixed game, open to newcomers."
+ },
+ {
+  "id": "board",
+  "text": "Every open game is ranked for each student, with a match score and the reasons behind it. Same sport, same level, free at that hour. Social lobbies help first-semester students meet people, and ranked lobbies match players of a similar rating."
+ },
+ {
+  "id": "suggest",
+  "text": "Hosts get up to ten suggested players, or one tap to invite the best matches. The matchmaking never uses gender, nationality or ethnicity. The AI suggests. The host decides."
+ },
+ {
+  "id": "ranked",
+  "text": "After a ranked game, the host records the result, and every player's Elo rating updates. Leaderboards show the strongest players, the most active, and the most social."
+ },
+ {
+  "id": "staff",
+  "text": "Sports Center staff close a slot for maintenance in seconds. Any booking there is cancelled with a full refund, and the players are notified instantly. The dashboard shows fill rate and peak hours for planning."
+ },
+ {
+  "id": "arch",
+  "text": "Under the hood, PlayConnect is a layered architecture, deployed as three tiers. A React client. A Node and Express application tier. And PostgreSQL. Inside the server, each layer only talks to the one below it. Controllers, then services, then repositories. We chose this over microservices, because one small domain does not justify distributed transactions, which would make one booking per slot harder to guarantee."
+ },
+ {
+  "id": "patterns",
+  "text": "We used five design patterns, each where it solves a real problem. A Factory Method creates private, mixed and club games. A Facade hides nine subsystems behind book and cancel. Adapters let us swap email login for AUI single sign-on, and plug in a language model later, without touching the services. An Observer bus sends notifications and live updates. And a Strategy keeps the matchmaking algorithm replaceable."
+ },
+ {
+  "id": "stack",
+  "text": "The stack is TypeScript from the browser to the database. React and Vite on the client. Express and Socket IO on the server. Prisma, with versioned migrations, over PostgreSQL. Deployed on Render, with GitHub Actions."
+ },
+ {
+  "id": "tests",
+  "text": "And we tested what matters most. Fifty students booking the same court at the same moment produce exactly one booking, because the rule lives in a database constraint. Eighty-nine automated tests cover equivalence partitions, boundary values, and full user scenarios, and they run on every push."
+ },
+ {
+  "id": "run",
+  "text": "And for anyone reviewing the code: clone the repository, run npm install, then npm run demo. The whole app starts with its own database, already full of demo players. No setup, no accounts, no API keys."
+ },
+ {
+  "id": "outro",
+  "text": "PlayConnect. Book a field. Never play alone. Thank you."
+ }
+]

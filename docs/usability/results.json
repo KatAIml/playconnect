@@ -1,0 +1,102 @@
+{
+  "generated": "2026-12-21 14:11",
+  "viewport": "390x844 (phone), staff 1280x800",
+  "klm": {
+    "tap_seconds": 2.6500000000000004,
+    "char_seconds": 0.28
+  },
+  "tasks": [
+    {
+      "task": "T1",
+      "name": "Set sports, level and free evenings",
+      "completed": true,
+      "taps": 4,
+      "typed_chars": 0,
+      "screens": 2,
+      "klm_seconds": 10.6
+    },
+    {
+      "task": "T2",
+      "name": "Book a court tomorrow as an open (Mixed) game",
+      "completed": true,
+      "taps": 7,
+      "typed_chars": 0,
+      "screens": 3,
+      "klm_seconds": 18.6
+    },
+    {
+      "task": "T3",
+      "name": "Find an open game and ask to join",
+      "completed": true,
+      "taps": 2,
+      "typed_chars": 0,
+      "screens": 2,
+      "klm_seconds": 5.3
+    },
+    {
+      "task": "T4",
+      "name": "Ask the assistant for padel tomorrow evening and open a free court",
+      "completed": true,
+      "taps": 3,
+      "typed_chars": 22,
+      "screens": 2,
+      "klm_seconds": 14.1
+    },
+    {
+      "task": "T5",
+      "name": "Cancel a booking",
+      "completed": true,
+      "taps": 3,
+      "typed_chars": 0,
+      "screens": 2,
+      "klm_seconds": 8.0
+    },
+    {
+      "task": "T6",
+      "name": "Staff: close a slot for maintenance",
+      "completed": true,
+      "taps": 5,
+      "typed_chars": 0,
+      "screens": 1,
+      "klm_seconds": 13.3
+    }
+  ],
+  "touch_targets": [
+    {
+      "screen": "/",
+      "interactive": 23,
+      "below24": [],
+      "below44": 13
+    },
+    {
+      "screen": "/book",
+      "interactive": 11,
+      "below24": [],
+      "below44": 5
+    },
+    {
+      "screen": "/games",
+      "interactive": 44,
+      "below24": [],
+      "below44": 21
+    },
+    {
+      "screen": "/inbox",
+      "interactive": 6,
+      "below24": [],
+      "below44": 0
+    },
+    {
+      "screen": "/profile",
+      "interactive": 40,
+      "below24": [],
+      "below44": 13
+    },
+    {
+      "screen": "/leaderboard",
+      "interactive": 14,
+      "below24": [],
+      "below44": 8
+    }
+  ]
+}
