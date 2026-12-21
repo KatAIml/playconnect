@@ -11,6 +11,7 @@ import GamePage from "./pages/GamePage";
 import InboxPage from "./pages/InboxPage";
 import ProfilePage from "./pages/ProfilePage";
 import StaffPage from "./pages/StaffPage";
+import LeaderboardPage from "./pages/LeaderboardPage";
 
 const icons: Record<string, ReactNode> = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -78,6 +79,7 @@ export default function App() {
         <Route path="/games" element={student(<GamesPage />)} />
         <Route path="/games/:id" element={student(<GamePage />)} />
         <Route path="/inbox" element={student(<InboxPage />)} />
+        <Route path="/leaderboard" element={student(<LeaderboardPage />)} />
         <Route path="/profile" element={student(<ProfilePage />)} />
         <Route path="/staff" element={<RequireUser staff><StaffPage /></RequireUser>} />
         <Route path="*" element={<Navigate to="/" replace />} />

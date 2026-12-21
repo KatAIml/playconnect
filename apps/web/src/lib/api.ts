@@ -57,9 +57,10 @@ export interface GameSummary {
   sport: { id: number; name: string }; facility: { id: number; name: string }; host: { id: number; name: string };
   date: string; startHour: number; capacity: number; filled: number; level: Level | null; note: string | null;
   members: { id: number; name: string; level?: Level | null }[];
+  ranked: boolean; newcomersWelcome: boolean;
 }
 export interface Match { score: number; reasons: string[] }
-export interface BoardGame extends GameSummary { match: Match; myRequest: string | null }
+export interface BoardGame extends GameSummary { match: Match; myRequest: string | null; startsInHours: number }
 export interface Slot {
   hour: number; state: "FREE" | "BOOKED" | "TEAM" | "CLOSED" | "PAST"; price: number; label?: string;
   game?: { id: number; type: GameType; sport: string; filled: number; capacity: number; host: string; mine: boolean };

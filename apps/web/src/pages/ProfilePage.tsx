@@ -11,6 +11,8 @@ interface Me {
   interests: { sportId: number; level: Level; sport: { name: string } }[];
   availability: { weekday: number; startHour: number; endHour: number }[];
   quota: { weeklyCap: number; left: number };
+  newToAui: boolean;
+  ratings: { sportId: number; rating: number; games: number; wins: number; sport: { name: string } }[];
 }
 interface MyBooking { bookingId: number; status: string; price: number; refund: number | null; isHost: boolean; date: string; startHour: number; facility: { name: string }; sport: { name: string }; game: { id: number; filled: number; capacity: number } | null }
 
@@ -28,11 +30,13 @@ export default function ProfilePage() {
   const [levels, setLevels] = useState<Record<number, Level | "">>({});
   const [avail, setAvail] = useState<Record<number, { on: boolean; from: number; to: number }>>({});
   const [saving, setSaving] = useState(false);
+  const [newToAui, setNewToAui] = useState(false);
 
   useEffect(() => {
     if (!me.data) return;
     setName(me.data.name);
     setBio(me.data.bio ?? "");
+    setNewToAui(me.data.newToAui);
     setLevels(Object.fromEntries(me.data.interests.map((i) => [i.sportId, i.level])));
     const a: Record<number, { on: boolean; from: number; to: number }> = {};
     for (let d = 0; d < 7; d++) {
@@ -48,7 +52,7 @@ export default function ProfilePage() {
       await api("/me", {
         method: "PUT",
         body: {
-          name, bio: bio || null,
+          name, bio: bio || null, newToAui,
           interests: Object.entries(levels).filter(([, l]) => l).map(([sportId, level]) => ({ sportId: Number(sportId), level })),
           availability: Object.entries(avail).filter(([, a]) => a.on && a.from < a.to).map(([weekday, a]) => ({ weekday: Number(weekday), startHour: a.from, endHour: a.to })),
         },
@@ -112,8 +116,24 @@ export default function ProfilePage() {
         <h2>About me</h2>
         <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
         <label className="field">Short bio<input maxLength={200} value={bio} onChange={(e) => setBio(e.target.value)} /></label>
+        <label className="toggle">
+          <input type="checkbox" checked={newToAui} onChange={(e) => setNewToAui(e.target.checked)} />
+          <span><b>I'm new at AUI</b><br /><span className="muted">First semester or exchange student: we show you lobbies where newcomers are welcome first.</span></span>
+        </label>
         <p className="muted">{me.data?.email}</p>
       </section>
+
+      {me.data && me.data.ratings.some((r) => r.games > 0) && (
+        <section className="card stack">
+          <div className="row between"><h2>My ratings</h2><Link className="link" to="/leaderboard">Leaderboard</Link></div>
+          {me.data.ratings.filter((r) => r.games > 0).map((r) => (
+            <div key={r.sportId} className="row between">
+              <span>{r.sport.name}</span>
+              <span><b>{r.rating}</b> <span className="muted">· {r.wins}W / {r.games} ranked games</span></span>
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="card stack">
         <h2>My sports and level</h2>

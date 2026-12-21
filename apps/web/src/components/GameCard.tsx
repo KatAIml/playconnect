@@ -31,6 +31,13 @@ export function GameCard({ game, today, action }: { game: GameSummary | BoardGam
       </div>
       <Roster members={game.members} capacity={game.capacity} />
       <div className="bar" aria-hidden><span style={{ width: `${(game.filled / game.capacity) * 100}%` }} /></div>
+      {(game.ranked || game.newcomersWelcome || game.capacity - game.filled <= 2) && (
+        <div className="chips">
+          {game.ranked && <span className="chip">🏆 Ranked</span>}
+          {game.newcomersWelcome && <span className="chip orange">👋 Newcomers welcome</span>}
+          {game.capacity - game.filled > 0 && game.capacity - game.filled <= 2 && <span className="chip orange">Needs {game.capacity - game.filled} more</span>}
+        </div>
+      )}
       {match && match.reasons.length > 0 && (
         <div className="chips" aria-label="Why we suggest it">
           {match.reasons.map((r) => <span key={r} className="chip gray">{r}</span>)}

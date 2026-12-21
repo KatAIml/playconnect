@@ -26,6 +26,8 @@ export default function BookPage() {
   const [capacity, setCapacity] = useState<number>(4);
   const [level, setLevel] = useState<Level | "">("");
   const [note, setNote] = useState("");
+  const [ranked, setRanked] = useState(false);
+  const [social, setSocial] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -71,7 +73,7 @@ export default function BookPage() {
     setError(null);
     try {
       const res = await api<{ game: { id: number } }>("/bookings", {
-        body: { facilityId: facility.id, sportId: sport.id, date, startHour: hour, type, capacity, level: level || null, note: note || null },
+        body: { facilityId: facility.id, sportId: sport.id, date, startHour: hour, type, capacity, level: level || null, note: note || null, ranked: type !== "CLUB" && ranked, newcomersWelcome: type === "MIXED" && social },
       });
       toast(type === "MIXED" ? "Booked! Your game is on the match board." : "Booked!");
       nav(`/games/${res.game.id}`);
@@ -193,6 +195,18 @@ export default function BookPage() {
               </select>
             </label>
           </div>
+          {type === "MIXED" && (
+            <label className="toggle">
+              <input type="checkbox" checked={social} onChange={(e) => setSocial(e.target.checked)} />
+              <span><b>👋 Newcomers welcome</b><br /><span className="muted">An open lobby to meet new people. First-semester and exchange students see it first.</span></span>
+            </label>
+          )}
+          {type !== "CLUB" && (
+            <label className="toggle">
+              <input type="checkbox" checked={ranked} onChange={(e) => setRanked(e.target.checked)} />
+              <span><b>🏆 Ranked game</b><br /><span className="muted">After the game you record the result, and everyone's rating changes. We suggest players of a similar rating.</span></span>
+            </label>
+          )}
           <label className="field">Note for players (optional)
             <input maxLength={200} placeholder="e.g. friendly game, rackets available" value={note} onChange={(e) => setNote(e.target.value)} />
           </label>

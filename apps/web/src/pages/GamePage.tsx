@@ -9,7 +9,9 @@ import { useToast } from "../components/Toast";
 interface Detail extends GameSummary {
   past: boolean; isHost: boolean; isMember: boolean; acceptsRequests: boolean;
   myRequest: { id: number; status: string } | null;
-  members: { id: number; name: string; level: Level | null }[];
+  canRecordResult: boolean;
+  result: { outcome: "TEAM_A" | "TEAM_B" | "DRAW"; scoreA: number | null; scoreB: number | null } | null;
+  members: { id: number; name: string; level: Level | null; newToAui: boolean; team: "A" | "B" | null; rating: number | null }[];
   requests: { id: number; status: string; message: string | null; user: { id: number; name: string; level: Level | null } }[];
 }
 interface Suggestion { id: number; name: string; level: Level | null; match: Match }
@@ -24,6 +26,9 @@ export default function GamePage() {
   const [message, setMessage] = useState("");
   const [invite, setInvite] = useState<{ message: string; source: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [teams, setTeams] = useState<Record<number, "A" | "B">>({});
+  const [scoreA, setScoreA] = useState("");
+  const [scoreB, setScoreB] = useState("");
   useRealtime("game:changed", useCallback((p: { gameId: number }) => { if (String(p.gameId) === id) game.reload(); }, [id, game.reload]));
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
@@ -51,7 +56,11 @@ export default function GamePage() {
           <span className="chip orange">{g.filled}/{g.capacity} players</span>
         </div>
         {g.note && <p>“{g.note}”</p>}
-        {cancelled && <span className="chip">Cancelled</span>}
+        <div className="chips">
+          {g.ranked && <span className="chip">🏆 Ranked: the result changes ratings</span>}
+          {g.newcomersWelcome && <span className="chip orange">👋 Newcomers welcome</span>}
+          {cancelled && <span className="chip">Cancelled</span>}
+        </div>
       </section>
 
       <section className="card stack">
@@ -59,12 +68,51 @@ export default function GamePage() {
         {g.members.map((m) => (
           <div key={m.id} className="row">
             <span className="avatar">{initials(m.name)}</span>
-            <div style={{ flex: 1 }}><b>{m.name}</b>{m.id === g.host.id && <span className="muted"> · host</span>}</div>
-            <span className="muted">{levelLabel(m.level)}</span>
+            <div style={{ flex: 1 }}>
+              <b>{m.name}</b>{m.id === g.host.id && <span className="muted"> · host</span>}
+              {m.newToAui && <span className="muted"> · new at AUI</span>}
+              {m.team && <span className="muted"> · team {m.team}</span>}
+            </div>
+            <span className="muted">{levelLabel(m.level)}{m.rating != null && ` · ${m.rating}`}</span>
           </div>
         ))}
         {spots > 0 && <p className="muted">{spots} spot{spots > 1 ? "s" : ""} left</p>}
+        {g.result && (
+          <div className="notice ok">
+            Result: {g.result.outcome === "DRAW" ? "draw" : `team ${g.result.outcome === "TEAM_A" ? "A" : "B"} won`}
+            {g.result.scoreA != null && g.result.scoreB != null && ` (${g.result.scoreA}–${g.result.scoreB})`}
+          </div>
+        )}
       </section>
+
+      {g.canRecordResult && (
+        <section className="card stack">
+          <h2>Record the result</h2>
+          <p className="muted">Put each player in a team, then pick the winner. Everyone's rating updates (Elo).</p>
+          {g.members.map((m) => (
+            <div key={m.id} className="team-pick">
+              <span>{m.name} <span className="muted">({m.rating})</span></span>
+              <div className="row">
+                {(["A", "B"] as const).map((t) => (
+                  <button key={t} className={`chip ${teams[m.id] === t ? "active" : ""}`} onClick={() => setTeams({ ...teams, [m.id]: t })}>Team {t}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="grid2">
+            <label className="field">Score team A<input type="number" min={0} max={99} value={scoreA} onChange={(e) => setScoreA(e.target.value)} /></label>
+            <label className="field">Score team B<input type="number" min={0} max={99} value={scoreB} onChange={(e) => setScoreB(e.target.value)} /></label>
+          </div>
+          <div className="row wrap">
+            {([["TEAM_A", "Team A won"], ["TEAM_B", "Team B won"], ["DRAW", "Draw"]] as const).map(([o, label]) => (
+              <button key={o} className="btn small" disabled={busy || Object.keys(teams).length !== g.members.length} onClick={() => run(async () => {
+                const ids = (t: "A" | "B") => g.members.filter((m) => teams[m.id] === t).map((m) => m.id);
+                await api(`/games/${g.id}/result`, { body: { teamA: ids("A"), teamB: ids("B"), outcome: o, scoreA: scoreA === "" ? null : Number(scoreA), scoreB: scoreB === "" ? null : Number(scoreB) } });
+              }, "Result saved, ratings updated")}>{label}</button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {!g.isMember && !cancelled && !g.past && (
         <section className="card stack">
@@ -135,6 +183,11 @@ export default function GamePage() {
                   }, `Invitation sent to ${s.name.split(" ")[0]}`)}>Invite</button>
                 </div>
               ))}
+              <button className="btn orange" disabled={busy} onClick={() => run(async () => {
+                const r = await api<{ invited: { name: string }[] }>(`/games/${g.id}/invite-top`, { body: {} });
+                toast(r.invited.length ? `Invited ${r.invited.map((p) => p.name.split(" ")[0]).join(", ")}` : "No compatible players to invite");
+                setSuggestions(null);
+              }, "")}>Fill my team: invite the best matches</button>
               <button className="btn ghost" onClick={async () => {
                 try { setInvite(await api(`/games/${g.id}/invite-message`, { body: {} })); } catch (e) { toast((e as Error).message); }
               }}>Write an invitation for me</button>

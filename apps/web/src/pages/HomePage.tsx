@@ -20,11 +20,17 @@ export default function HomePage() {
   const user = session.user()!;
   const meta = useAsync(() => api<{ today: string }>("/facilities"));
   const board = useAsync(() => api<BoardGame[]>("/games/board"));
+  const social = useAsync(() => api<BoardGame[]>("/games/board?view=social"));
+  const soon = useAsync(() => api<BoardGame[]>("/games/board?view=soon"));
   const mine = useAsync(() => api<MyBooking[]>("/me/bookings"));
   const today = meta.data?.today;
   const next = mine.data
     ?.filter((b) => b.status === "CONFIRMED" && today && (b.date > today || b.date === today))
     .sort((a, b) => a.date.localeCompare(b.date) || a.startHour - b.startHour)[0];
+
+  // don't show the same lobby twice on the home page
+  const soonIds = new Set(soon.data?.slice(0, 2).map((g) => g.id));
+  const socialOnly = social.data?.filter((g) => !soonIds.has(g.id)) ?? [];
 
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResult | null>(null);
@@ -103,6 +109,21 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      {soon.data && soon.data.length > 0 && (
+        <section className="stack">
+          <div className="section-title"><h2>Short of players today</h2><Link to="/games">See all</Link></div>
+          {soon.data.slice(0, 2).map((g) => <GameCard key={g.id} game={g} today={today} />)}
+        </section>
+      )}
+
+      {socialOnly.length > 0 && (
+        <section className="stack">
+          <div className="section-title"><h2>👋 Meet new people</h2><Link to="/games">More lobbies</Link></div>
+          <p className="muted">Open lobbies where everyone is welcome. Perfect for your first semester.</p>
+          {socialOnly.slice(0, 2).map((g) => <GameCard key={g.id} game={g} today={today} />)}
+        </section>
+      )}
 
       <section className="stack">
         <div className="section-title"><h2>Suggested for you</h2><Link to="/games">See all</Link></div>
