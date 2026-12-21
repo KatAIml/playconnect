@@ -33,6 +33,8 @@ async function main() {
   const env = { ...process.env, DATABASE_URL: `postgresql://playconnect:playconnect@localhost:${PG_PORT}/playconnect`, PORT: String(PORT) };
 
   const run = (cmd: string, cwd = api) => execSync(cmd, { cwd, env, stdio: "inherit" });
+  log("preparing the database client…");
+  run("npx prisma generate");
   log("applying migrations…");
   run("npx prisma migrate deploy");
   log(reset ? "loading fresh demo data…" : "loading demo data (skipped if already there)…");
