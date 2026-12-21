@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#15211c">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15211c"/></marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c46a12"/></marker>
+    <symbol id="comp" viewBox="0 0 16 14"><rect x="3" y="0.5" width="12" height="13" fill="#fff" stroke="#15211c"/><rect x="0.5" y="3" width="5" height="3" fill="#fff" stroke="#15211c"/><rect x="0.5" y="8" width="5" height="3" fill="#fff" stroke="#15211c"/></symbol>
+  </defs>
+  <rect width="1000" height="720" fill="#fff"/>
+
+  <!-- Tier bands -->
+  <rect x="10" y="10" width="980" height="118" rx="10" fill="#f4f6f3" stroke="#c9d4cd"/>
+  <text x="24" y="32" font-weight="700" font-size="13">Client tier · browser (any phone or laptop)</text>
+  <rect x="10" y="150" width="980" height="430" rx="10" fill="#f4f6f3" stroke="#c9d4cd"/>
+  <text x="400" y="172" font-weight="700" font-size="13">Application tier · Node.js + Express + Socket.IO (one service on Render)</text>
+  <rect x="10" y="602" width="980" height="108" rx="10" fill="#f4f6f3" stroke="#c9d4cd"/>
+  <text x="24" y="624" font-weight="700" font-size="13">Data tier · managed PostgreSQL</text>
+
+  <!-- Client components -->
+  <rect x="40" y="44" width="400" height="70" rx="6" fill="#e6efe9" stroke="#0f3d2e" stroke-width="1.5"/>
+  <use href="#comp" x="414" y="50" width="18" height="16"/>
+  <text x="54" y="64" font-weight="700">«component» React SPA (Vite, TypeScript)</text>
+  <text x="54" y="82">Student app, mobile-first: Home · Book · Games · Inbox · Profile</text>
+  <text x="54" y="100">Staff dashboard, desktop: closures · rules · usage</text>
+  <rect x="470" y="44" width="230" height="70" rx="6" fill="#fff" stroke="#8a9a91" stroke-dasharray="5 4"/>
+  <use href="#comp" x="674" y="50" width="18" height="16"/>
+  <text x="484" y="64" font-weight="700" fill="#5f6f68">«component» Mobile app</text>
+  <text x="484" y="82" fill="#5f6f68">React Native / Expo (future work)</text>
+  <text x="484" y="100" fill="#5f6f68">uses the same REST API</text>
+
+  <!-- External systems -->
+  <rect x="790" y="44" width="186" height="70" rx="6" fill="#fdf0e2" stroke="#c46a12" stroke-width="1.5"/>
+  <text x="804" y="64" font-weight="700">«external» Anthropic</text>
+  <text x="804" y="82">Claude Messages API</text>
+  <text x="804" y="100">structured outputs</text>
+
+  <!-- Interfaces between client and server -->
+  <line x1="160" y1="114" x2="160" y2="186" stroke="#15211c"/>
+  <circle cx="160" cy="194" r="8" fill="#fff" stroke="#15211c" stroke-width="1.5"/>
+  <path d="M148 178 A12 12 0 0 1 172 178" fill="none" stroke="#15211c" stroke-width="1.5"/>
+  <text x="178" y="140">REST API · HTTPS + JSON</text>
+  <text x="178" y="154">(JWT bearer token)</text>
+  <line x1="340" y1="114" x2="340" y2="186" stroke="#15211c"/>
+  <circle cx="340" cy="194" r="8" fill="#fff" stroke="#15211c" stroke-width="1.5"/>
+  <path d="M328 178 A12 12 0 0 1 352 178" fill="none" stroke="#15211c" stroke-width="1.5"/>
+  <text x="358" y="140">WebSocket · Socket.IO</text>
+  <text x="358" y="154">live slots, requests</text>
+  <line x1="585" y1="114" x2="585" y2="150" stroke="#8a9a91" stroke-dasharray="5 4"/>
+
+  <!-- Layered application: left column -->
+  <rect x="40" y="204" width="560" height="74" rx="6" fill="#fff" stroke="#0f3d2e" stroke-width="1.5"/>
+  <text x="54" y="224" font-weight="700">Presentation layer · Controllers (MVC "C")</text>
+  <text x="54" y="242">auth · facility · booking · game · profile · assistant · staff</text>
+  <text x="54" y="260" fill="#5f6f68">read HTTP, validate with Zod, call one service, return JSON (the "V" is the React view)</text>
+
+  <line x1="320" y1="278" x2="320" y2="300" stroke="#15211c" marker-end="url(#arr)"/>
+  <rect x="40" y="302" width="560" height="96" rx="6" fill="#fff" stroke="#0f3d2e" stroke-width="1.5"/>
+  <text x="54" y="322" font-weight="700">Business layer · Services + BookingFacade (MVC "M": rules)</text>
+  <text x="54" y="340">BookingFacade: book(), cancel()  ·  AvailabilityService · GameService</text>
+  <text x="54" y="358">ProfileService · StaffService · AssistantService · AuthService</text>
+  <text x="54" y="376">Domain rules (pure functions): pricing, refunds, weekly cap, booking window</text>
+  <text x="54" y="392" fill="#5f6f68">no SQL here: only calls repositories below</text>
+
+  <line x1="320" y1="398" x2="320" y2="420" stroke="#15211c" marker-end="url(#arr)"/>
+  <rect x="40" y="422" width="560" height="74" rx="6" fill="#fff" stroke="#0f3d2e" stroke-width="1.5"/>
+  <text x="54" y="442" font-weight="700">Data access layer · Repositories (Prisma ORM)</text>
+  <text x="54" y="460">user · facility · booking · game · notification · rule · report</text>
+  <text x="54" y="478" fill="#5f6f68">only layer that talks to the database; transactions live here</text>
+
+  <rect x="40" y="512" width="270" height="54" rx="6" fill="#fff" stroke="#0f3d2e"/>
+  <text x="54" y="532" font-weight="700">ReminderJob (every minute)</text>
+  <text x="54" y="550">60-min reminders, 45-min "not full" alert</text>
+  <rect x="330" y="512" width="270" height="54" rx="6" fill="#fff" stroke="#0f3d2e"/>
+  <text x="344" y="532" font-weight="700">Socket.IO server</text>
+  <text x="344" y="550">rooms per user, broadcasts slot changes</text>
+
+  <!-- Patterns column -->
+  <rect x="630" y="204" width="346" height="362" rx="6" fill="#fff" stroke="#c46a12" stroke-width="1.5"/>
+  <text x="644" y="224" font-weight="700">Design patterns used by the layers</text>
+  <text x="644" y="248" font-weight="700" fill="#0f3d2e">Factory Method (creational)</text>
+  <text x="644" y="264">GameCreator → Private / Mixed / Club creators</text>
+  <text x="644" y="280">create a GamePolicy for each game type</text>
+  <text x="644" y="306" font-weight="700" fill="#0f3d2e">Facade (structural)</text>
+  <text x="644" y="322">BookingFacade hides rules, pricing, factory,</text>
+  <text x="644" y="338">repositories and events behind book() / cancel()</text>
+  <text x="644" y="364" font-weight="700" fill="#0f3d2e">Adapter (structural)</text>
+  <text x="644" y="380">AuthProvider ← AuiEmailAuth | AzureAdAuth (future)</text>
+  <text x="644" y="396">Assistant ← ClaudeAdapter | RuleBasedAssistant</text>
+  <text x="644" y="422" font-weight="700" fill="#0f3d2e">Observer (behavioral)</text>
+  <text x="644" y="438">EventBus (subject) → NotificationObserver,</text>
+  <text x="644" y="454">RealtimeObserver (Socket.IO)</text>
+  <text x="644" y="480" font-weight="700" fill="#0f3d2e">Strategy (behavioral)</text>
+  <text x="644" y="496">ScoringStrategy ← WeightedRuleScoring</text>
+  <text x="644" y="512">(matchmaking score + reasons, no demographics)</text>
+  <text x="644" y="544" fill="#5f6f68">All in apps/api/src/patterns/</text>
+
+  <!-- Arrows to external Claude -->
+  <path d="M900 204 L900 114" stroke="#c46a12" stroke-width="1.5" marker-end="url(#arrO)"/>
+  <text x="906" y="150" fill="#c46a12">HTTPS</text>
+  <text x="906" y="164" fill="#c46a12">(optional)</text>
+
+  <!-- Data tier -->
+  <path d="M320 496 L320 636" stroke="#15211c" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="328" y="592">SQL over TLS (Prisma)</text>
+  <ellipse cx="200" cy="648" rx="150" ry="10" fill="#e6efe9" stroke="#0f3d2e"/>
+  <rect x="50" y="648" width="300" height="44" fill="#e6efe9" stroke="none"/>
+  <line x1="50" y1="648" x2="50" y2="692" stroke="#0f3d2e"/><line x1="350" y1="648" x2="350" y2="692" stroke="#0f3d2e"/>
+  <ellipse cx="200" cy="692" rx="150" ry="10" fill="#e6efe9" stroke="#0f3d2e"/>
+  <text x="120" y="672" font-weight="700">PostgreSQL (16 tables)</text>
+  <text x="380" y="650">From our CSC 3326 database: user, sport, interest, facility, booking, game,</text>
+  <text x="380" y="668">game_member, join_request (+ availability, notification, rules, closures, reports)</text>
+  <text x="380" y="686" font-weight="700">Partial unique index: one CONFIRMED booking per facility + date + hour (NFR-05)</text>
+</svg>

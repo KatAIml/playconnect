@@ -1,0 +1,28 @@
+# Render Blueprint: one web service (API + built React client) and one PostgreSQL database.
+# Render dashboard -> New -> Blueprint -> pick this repository.
+services:
+  - type: web
+    name: playconnect
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        fromDatabase:
+          name: playconnect-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false # set it in the dashboard to turn on the Claude assistant
+
+databases:
+  - name: playconnect-db
+    plan: free
+    region: frankfurt
+    databaseName: playconnect
