@@ -6,9 +6,14 @@
 
 CSC 3324 Software Engineering · Final project · Khalil Berjaoui, Mohamed Amine Rachid, Yassine Sadik
 
+
+https://github.com/user-attachments/assets/b739458d-423c-4a6e-b6fd-8a1bac6e2e23
+
+
+
+
 | | |
 |---|---|
-| 🎬 **Demo and pitch video** (4 min, narrated) | [`docs/media/PlayConnect_Demo_and_Pitch.mp4`](docs/media/PlayConnect_Demo_and_Pitch.mp4) |
 | 📄 **Two-page project description** | [`docs/PlayConnect_Project_Description.pdf`](docs/PlayConnect_Project_Description.pdf) |
 | 🏗️ **Architecture diagram** | [`docs/architecture.svg`](docs/architecture.svg) |
 | 🧪 **Usability evaluation** | [`docs/usability-evaluation.md`](docs/usability-evaluation.md) |
